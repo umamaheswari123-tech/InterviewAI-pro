@@ -1,0 +1,11 @@
+venv
+.venv
+frontend/web/node_modules
+backend/data/.jwt_secret
+backend/data/*.db
+backend/data/*.log
+.git
+__pycache__
+*.pyc
+.pytest_cache
+e2e

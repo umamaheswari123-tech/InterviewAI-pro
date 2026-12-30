@@ -1,0 +1,428 @@
+[
+  {
+    "name": "Python Developer",
+    "domain": "Software Development",
+    "interview_role": "Python Developer",
+    "jd_text": "We are hiring a Python Developer. Required skills: Python, Flask, FastAPI, REST API, SQL, Git, OOP, Data structures, Algorithms, Unit testing and Docker. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": "Java Developer",
+    "domain": "Software Development",
+    "interview_role": "Java Developer",
+    "jd_text": "We are hiring a Java Developer. Required skills: Java, Spring boot, Hibernate, REST API, MySQL, Microservices, Maven, JUnit, Git, OOP and Data structures. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": "Full Stack Developer",
+    "domain": "Software Development",
+    "interview_role": "Full Stack Developer",
+    "jd_text": "We are hiring a Full Stack Developer. Required skills: JavaScript, React, Node.js, Express, MongoDB, HTML, CSS, REST API, Git and SQL. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": "Frontend Developer",
+    "domain": "Software Development",
+    "interview_role": "Frontend Developer",
+    "jd_text": "We are hiring a Frontend Developer. Required skills: HTML, CSS, JavaScript, React, TypeScript, Responsive design, Redux, Webpack, Git and Figma. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": "Backend Developer",
+    "domain": "Software Development",
+    "interview_role": "Backend Developer",
+    "jd_text": "We are hiring a Backend Developer. Required skills: REST API, SQL, PostgreSQL, Redis, Microservices, Docker, Git, Python, Node.js and System design. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": "Software Engineer",
+    "domain": "Software Development",
+    "interview_role": "Software Engineer (General)",
+    "jd_text": "We are hiring a Software Engineer. Required skills: Data structures, Algorithms, OOP, Design patterns, Operating systems, DBMS, Computer networks, Git, Unit testing, Agile and System design. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": "Node.js Developer",
+    "domain": "Software Development",
+    "interview_role": "Backend Developer",
+    "jd_text": "We are hiring a Node.js Developer. Required skills: Node.js, Express, JavaScript, TypeScript, MongoDB, REST API, GraphQL, Redis, Git and Docker. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": "C++ Developer",
+    "domain": "Software Development",
+    "interview_role": "Software Engineer (General)",
+    "jd_text": "We are hiring a C++ Developer. Required skills: C++, Data structures, Algorithms, OOP, Multithreading, Operating systems, Design patterns, Linux, Git and Unit testing. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": ".NET Developer",
+    "domain": "Software Development",
+    "interview_role": "Software Engineer (General)",
+    "jd_text": "We are hiring a .NET Developer. Required skills: C#, .NET Core, ASP.NET, SQL Server, REST API, OOP, Git, Microservices, Azure and Unit testing. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": "PHP Developer",
+    "domain": "Software Development",
+    "interview_role": "Backend Developer",
+    "jd_text": "We are hiring a PHP Developer. Required skills: PHP, Laravel, MySQL, JavaScript, HTML, CSS, REST API, Git, Wordpress and jQuery. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": "Data Analyst",
+    "domain": "Data & Analytics",
+    "interview_role": "Data Analyst",
+    "jd_text": "We are hiring a Data Analyst. Required skills: Python, SQL, Excel, Pandas, Data visualization, Statistics, Power BI, Tableau, Data cleaning and EDA. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": "Business Intelligence Analyst",
+    "domain": "Data & Analytics",
+    "interview_role": "Data Analyst",
+    "jd_text": "We are hiring a Business Intelligence Analyst. Required skills: Power BI, Tableau, SQL, DAX, Dashboards, Data warehousing, ETL, Excel, Data modeling and Reporting. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": "Data Scientist",
+    "domain": "Data & Analytics",
+    "interview_role": "Data Scientist",
+    "jd_text": "We are hiring a Data Scientist. Required skills: Python, Machine learning, Statistics, Pandas, Numpy, scikit-learn, SQL, Feature engineering, Model evaluation, Hypothesis testing and Data visualization. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": "Data Engineer",
+    "domain": "Data & Analytics",
+    "interview_role": "Data Analyst",
+    "jd_text": "We are hiring a Data Engineer. Required skills: Python, SQL, ETL, Spark, PySpark, Airflow, Kafka, Data warehousing, AWS and Data pipelines. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": "Database Administrator",
+    "domain": "Data & Analytics",
+    "interview_role": "Backend Developer",
+    "jd_text": "We are hiring a Database Administrator. Required skills: MySQL, PostgreSQL, Oracle, SQL Server, Database administration, Query optimization, Indexing, Backup and recovery, Stored procedures and Linux. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": "ML Engineer",
+    "domain": "AI & Machine Learning",
+    "interview_role": "ML Engineer",
+    "jd_text": "We are hiring a ML Engineer. Required skills: Python, scikit-learn, Pandas, Numpy, NLP, Deep learning, Machine learning, Model evaluation, TensorFlow, Git and SQL. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": "AI Engineer",
+    "domain": "AI & Machine Learning",
+    "interview_role": "AI/NLP Engineer",
+    "jd_text": "We are hiring an AI Engineer. Required skills: Python, Deep learning, LLM, Generative ai, Prompt engineering, Langchain, RAG, Transformers, FastAPI and Docker. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": "NLP Engineer",
+    "domain": "AI & Machine Learning",
+    "interview_role": "AI/NLP Engineer",
+    "jd_text": "We are hiring a NLP Engineer. Required skills: Python, NLP, Transformers, BERT, spaCy, NLTK, Text classification, Named entity recognition, PyTorch and Hugging Face. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": "Computer Vision Engineer",
+    "domain": "AI & Machine Learning",
+    "interview_role": "ML Engineer",
+    "jd_text": "We are hiring a Computer Vision Engineer. Required skills: Python, Computer vision, OpenCV, CNN, Object detection, Image processing, YOLO, TensorFlow, PyTorch and Deep learning. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": "DevOps Engineer",
+    "domain": "Cloud & DevOps",
+    "interview_role": "DevOps Engineer",
+    "jd_text": "We are hiring a DevOps Engineer. Required skills: Docker, Kubernetes, Jenkins, CI/CD, Terraform, Ansible, Linux, AWS, Git, Prometheus and Grafana. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": "Cloud Engineer",
+    "domain": "Cloud & DevOps",
+    "interview_role": "Cloud Engineer",
+    "jd_text": "We are hiring a Cloud Engineer. Required skills: AWS, Azure, GCP, EC2, Amazon S3, IAM, VPC, Terraform, Linux, Docker and Cloud security. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": "Site Reliability Engineer",
+    "domain": "Cloud & DevOps",
+    "interview_role": "DevOps Engineer",
+    "jd_text": "We are hiring a Site Reliability Engineer. Required skills: Site reliability, Kubernetes, Linux, Monitoring, Prometheus, Grafana, Incident management, Python, Terraform and High availability. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": "System Administrator",
+    "domain": "Cloud & DevOps",
+    "interview_role": "DevOps Engineer",
+    "jd_text": "We are hiring a System Administrator. Required skills: Linux, Windows server, Active directory, Bash, Networking, DNS, Vmware, Patch management, Backup and recovery and Troubleshooting. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": "Software Tester (Manual QA)",
+    "domain": "Testing & QA",
+    "interview_role": "Software Tester",
+    "jd_text": "We are hiring a Software Tester (Manual QA). Required skills: Manual testing, Test cases, Test plans, Regression testing, Bug tracking, Jira, SQL, STLC, Agile, API testing and Postman. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": "Automation Test Engineer",
+    "domain": "Testing & QA",
+    "interview_role": "Software Tester",
+    "jd_text": "We are hiring an Automation Test Engineer. Required skills: Selenium, Java, TestNG, Cucumber, API testing, Postman, Jenkins, Git, Test automation and CI/CD. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": "Cyber Security Analyst",
+    "domain": "Cyber Security",
+    "interview_role": "Cyber Security Analyst",
+    "jd_text": "We are hiring a Cyber Security Analyst. Required skills: Cyber security, Network security, SIEM, Splunk, Incident response, Firewalls, Vulnerability assessment, OWASP, Linux and Wireshark. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": "Penetration Tester",
+    "domain": "Cyber Security",
+    "interview_role": "Cyber Security Analyst",
+    "jd_text": "We are hiring a Penetration Tester. Required skills: Penetration testing, Ethical hacking, Kali Linux, Metasploit, Burp Suite, Nmap, OWASP, SQL injection, XSS and Python. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": "Android Developer",
+    "domain": "Mobile Development",
+    "interview_role": "Software Engineer (General)",
+    "jd_text": "We are hiring an Android Developer. Required skills: Android, Kotlin, Java, Android studio, Jetpack compose, Mvvm, Room database, Retrofit, Firebase and Git. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": "Flutter Developer",
+    "domain": "Mobile Development",
+    "interview_role": "Software Engineer (General)",
+    "jd_text": "We are hiring a Flutter Developer. Required skills: Flutter, Dart, Firebase, REST API, Mobile ui, Push notifications, Git, Play store, App store and Sqlite. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": "iOS Developer",
+    "domain": "Mobile Development",
+    "interview_role": "Software Engineer (General)",
+    "jd_text": "We are hiring a iOS Developer. Required skills: Swift, iOS, Xcode, SwiftUI, REST API, Git, Mvvm, App store, Unit testing and Push notifications. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": "Business Analyst",
+    "domain": "Business & Support",
+    "interview_role": "Data Analyst",
+    "jd_text": "We are hiring a Business Analyst. Required skills: Requirement gathering, Business analysis, User stories, Stakeholder management, SQL, Excel, UML, Wireframing, Agile, Documentation and Communication. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": "Technical Support Engineer",
+    "domain": "Business & Support",
+    "interview_role": "DevOps Engineer",
+    "jd_text": "We are hiring a Technical Support Engineer. Required skills: Technical support, Troubleshooting, Help desk, Ticketing, Linux, Networking, SQL, Customer support, Documentation and Communication. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": "Django Developer",
+    "domain": "Software Development",
+    "interview_role": "Python Developer",
+    "jd_text": "We are hiring a Django Developer. Required skills: Python, Django, REST API, PostgreSQL, SQL, Git, Docker, Unit testing and Redis. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": "Angular Developer",
+    "domain": "Software Development",
+    "interview_role": "Frontend Developer",
+    "jd_text": "We are hiring an Angular Developer. Required skills: Angular, TypeScript, JavaScript, HTML, CSS, REST API, Git, Responsive design and Bootstrap. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": "React Developer",
+    "domain": "Software Development",
+    "interview_role": "Frontend Developer",
+    "jd_text": "We are hiring a React Developer. Required skills: React, JavaScript, TypeScript, Redux, HTML, CSS, REST API, Git, Webpack and Responsive design. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": "Spring Boot Developer",
+    "domain": "Software Development",
+    "interview_role": "Java Developer",
+    "jd_text": "We are hiring a Spring Boot Developer. Required skills: Java, Spring boot, Microservices, Hibernate, MySQL, REST API, Maven, JUnit, Docker and Git. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": "Go Developer",
+    "domain": "Software Development",
+    "interview_role": "Backend Developer",
+    "jd_text": "We are hiring a Go Developer. Required skills: Go, Microservices, REST API, Docker, Kubernetes, PostgreSQL, Redis, Git and Kafka. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": "Ruby on Rails Developer",
+    "domain": "Software Development",
+    "interview_role": "Backend Developer",
+    "jd_text": "We are hiring a Ruby on Rails Developer. Required skills: Ruby, Ruby on Rails, PostgreSQL, REST API, Redis, Git, HTML, CSS, JavaScript and Unit testing. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": "Embedded Systems Engineer",
+    "domain": "Embedded & IoT",
+    "interview_role": "Software Engineer (General)",
+    "jd_text": "We are hiring an Embedded Systems Engineer. Required skills: Embedded C, C, Microcontrollers, RTOS, Firmware, UART, I2C, SPI, ARM Cortex and Embedded systems. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": "IoT Engineer",
+    "domain": "Embedded & IoT",
+    "interview_role": "Software Engineer (General)",
+    "jd_text": "We are hiring an IoT Engineer. Required skills: IoT, MQTT, Arduino, Raspberry Pi, Sensors, Python, Embedded systems, AWS, REST API and Microcontrollers. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": "VLSI Design Engineer",
+    "domain": "Embedded & IoT",
+    "interview_role": "",
+    "jd_text": "We are hiring a VLSI Design Engineer. Required skills: VLSI, Verilog, VHDL, FPGA, Digital electronics, Circuit design, MATLAB, Linux and Embedded systems. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": "Network Engineer",
+    "domain": "Networking",
+    "interview_role": "",
+    "jd_text": "We are hiring a Network Engineer. Required skills: Routing, Switching, VLAN, OSPF, BGP, Cisco, CCNA, TCP/IP, DNS and Network troubleshooting. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": "Network Administrator",
+    "domain": "Networking",
+    "interview_role": "",
+    "jd_text": "We are hiring a Network Administrator. Required skills: Network administration, LAN/WAN, TCP/IP, DNS, VPN, Firewalls, Network monitoring, Windows server, Subnetting and Troubleshooting. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": "Azure Cloud Engineer",
+    "domain": "Cloud & DevOps",
+    "interview_role": "Cloud Engineer",
+    "jd_text": "We are hiring an Azure Cloud Engineer. Required skills: Azure, Azure DevOps, Terraform, Docker, Kubernetes, Linux, Powershell, CI/CD, Monitoring and IAM. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": "Cloud Solutions Architect",
+    "domain": "Cloud & DevOps",
+    "interview_role": "Cloud Engineer",
+    "jd_text": "We are hiring a Cloud Solutions Architect. Required skills: Solution architecture, AWS, Azure, Cloud migration, High availability, Disaster recovery, Cost optimization, Microservices, IAM and Terraform. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": "Platform Engineer",
+    "domain": "Cloud & DevOps",
+    "interview_role": "DevOps Engineer",
+    "jd_text": "We are hiring a Platform Engineer. Required skills: Kubernetes, Terraform, GitOps, ArgoCD, Helm, CI/CD, Docker, Prometheus, Python and AWS. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": "DevSecOps Engineer",
+    "domain": "Cloud & DevOps",
+    "interview_role": "DevOps Engineer",
+    "jd_text": "We are hiring a DevSecOps Engineer. Required skills: DevSecOps, CI/CD, Docker, Kubernetes, SonarQube, Secrets management, Vault, Terraform, OWASP and Linux. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": "SOC Analyst",
+    "domain": "Cyber Security",
+    "interview_role": "Cyber Security Analyst",
+    "jd_text": "We are hiring a SOC Analyst. Required skills: SOC, SIEM, Splunk, QRadar, Incident handling, Threat hunting, EDR, Wireshark, Firewalls and Malware analysis. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": "Security Engineer",
+    "domain": "Cyber Security",
+    "interview_role": "Cyber Security Analyst",
+    "jd_text": "We are hiring a Security Engineer. Required skills: Security architecture, Zero trust, PKI, Encryption, Network security, Vulnerability management, Nessus, IAM, Cloud security and Python. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": "Digital Forensics Analyst",
+    "domain": "Cyber Security",
+    "interview_role": "Cyber Security Analyst",
+    "jd_text": "We are hiring a Digital Forensics Analyst. Required skills: Digital forensics, Network forensics, Malware analysis, Incident response, Wireshark, Linux, Windows server, Cyber security and Security auditing. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": "Network Security Engineer",
+    "domain": "Cyber Security",
+    "interview_role": "Cyber Security Analyst",
+    "jd_text": "We are hiring a Network Security Engineer. Required skills: Network security, Firewalls, IDS/IPS, VPN, TCP/IP, Cisco, Wireshark, SIEM, Zero trust and Vulnerability assessment. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": "MLOps Engineer",
+    "domain": "AI & Machine Learning",
+    "interview_role": "ML Engineer",
+    "jd_text": "We are hiring a MLOps Engineer. Required skills: MLOps, MLflow, Kubeflow, Docker, Kubernetes, Python, CI/CD, Model deployment, Airflow and AWS. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": "Analytics Engineer",
+    "domain": "Data & Analytics",
+    "interview_role": "Data Analyst",
+    "jd_text": "We are hiring an Analytics Engineer. Required skills: dbt, SQL, Snowflake, BigQuery, Data modeling, Data warehousing, Airflow, Python, Git and Dashboards. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": "Big Data Engineer",
+    "domain": "Data & Analytics",
+    "interview_role": "Data Analyst",
+    "jd_text": "We are hiring a Big Data Engineer. Required skills: Spark, PySpark, Hadoop, Kafka, Airflow, ETL, SQL, Python, AWS and Data lake. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": "Data Architect",
+    "domain": "Data & Analytics",
+    "interview_role": "Backend Developer",
+    "jd_text": "We are hiring a Data Architect. Required skills: Data architecture, Data modeling, Data warehousing, Data governance, SQL, ETL, Snowflake, Redshift, Data lake and AWS. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": "SDET",
+    "domain": "Testing & QA",
+    "interview_role": "Software Tester",
+    "jd_text": "We are hiring a SDET. Required skills: SDET, Selenium, Java, API testing, CI/CD, Jenkins, Git, TestNG, Test automation and SQL. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": "Performance Tester",
+    "domain": "Testing & QA",
+    "interview_role": "Software Tester",
+    "jd_text": "We are hiring a Performance Tester. Required skills: Performance testing, JMeter, Gatling, Load testing, API testing, Monitoring, SQL, Linux, Bug tracking and Test plans. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": "Mobile App Tester",
+    "domain": "Testing & QA",
+    "interview_role": "Software Tester",
+    "jd_text": "We are hiring a Mobile App Tester. Required skills: Mobile testing, Appium, Manual testing, Test cases, Bug tracking, Jira, API testing, Postman, Android and iOS. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": "React Native Developer",
+    "domain": "Mobile Development",
+    "interview_role": "Frontend Developer",
+    "jd_text": "We are hiring a React Native Developer. Required skills: React native, JavaScript, TypeScript, Redux, REST API, Firebase, Git, Android, iOS and Push notifications. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": "Product Manager",
+    "domain": "Design & Product",
+    "interview_role": "",
+    "jd_text": "We are hiring a Product Manager. Required skills: Product management, Product roadmap, Product strategy, User stories, Market research, OKRs, KPIs, Agile, Stakeholder management and A/B testing. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": "UI/UX Designer",
+    "domain": "Design & Product",
+    "interview_role": "",
+    "jd_text": "We are hiring an UI/UX Designer. Required skills: UI design, UX design, Figma, Adobe XD, Wireframing, Prototyping, User research, Usability testing, Design systems and Responsive design. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": "Technical Writer",
+    "domain": "Design & Product",
+    "interview_role": "",
+    "jd_text": "We are hiring a Technical Writer. Required skills: Technical writing, Api documentation, Documentation, Markdown, Git, Content writing, Swagger, SEO and Communication. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": "Project Manager",
+    "domain": "Business & Support",
+    "interview_role": "",
+    "jd_text": "We are hiring a Project Manager. Required skills: Project management, Risk management, Budgeting, MS Project, Stakeholder management, Agile, Scrum, Jira, Documentation and Communication. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": "Scrum Master",
+    "domain": "Business & Support",
+    "interview_role": "",
+    "jd_text": "We are hiring a Scrum Master. Required skills: Scrum, Agile, Jira, User stories, Stakeholder management, SDLC, Risk management, Communication and Documentation. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": "IT Support Analyst",
+    "domain": "Business & Support",
+    "interview_role": "DevOps Engineer",
+    "jd_text": "We are hiring an IT Support Analyst. Required skills: Service desk, ITSM, L1 support, L2 support, Troubleshooting, Active directory, Windows server, Ticketing, SLA and Root cause analysis. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": "Salesforce Developer",
+    "domain": "Enterprise & ERP",
+    "interview_role": "",
+    "jd_text": "We are hiring a Salesforce Developer. Required skills: Salesforce, Apex, SOQL, Lightning, JavaScript, REST API, SQL, Git, CRM and Agile. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": "SAP Consultant",
+    "domain": "Enterprise & ERP",
+    "interview_role": "",
+    "jd_text": "We are hiring a SAP Consultant. Required skills: SAP, ABAP, SAP FICO, ERP, SQL, Business analysis, Requirement gathering, Documentation, UAT and Communication. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": "ServiceNow Developer",
+    "domain": "Enterprise & ERP",
+    "interview_role": "",
+    "jd_text": "We are hiring a ServiceNow Developer. Required skills: ServiceNow, JavaScript, ITSM, REST API, Itil, SQL, Agile, Documentation and Troubleshooting. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": "RPA Developer",
+    "domain": "Enterprise & ERP",
+    "interview_role": "",
+    "jd_text": "We are hiring a RPA Developer. Required skills: RPA, UiPath, Power Automate, Python, SQL, Documentation, SDLC, Excel, Requirement gathering and Troubleshooting. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": "Game Developer",
+    "domain": "Game Development",
+    "interview_role": "Software Engineer (General)",
+    "jd_text": "We are hiring a Game Developer. Required skills: Unity, C#, Unreal engine, C++, Game development, Game design, OpenGL, 3d modeling, Git and Data structures. You will build, test and improve real projects and work with a team."
+  },
+  {
+    "name": "Blockchain Developer",
+    "domain": "Blockchain & Web3",
+    "interview_role": "Software Engineer (General)",
+    "jd_text": "We are hiring a Blockchain Developer. Required skills: Blockchain, Solidity, Ethereum, Smart contracts, Web3, JavaScript, Cryptography, Hyperledger, Git and DeFi. You will build, test and improve real projects and work with a team."
+  }
+]

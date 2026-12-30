@@ -1,0 +1,6 @@
+# Tested with Python 3.11 and 3.12. Python 3.14 is too new for scikit-learn/numpy wheels, so use 3.11.
+# Everything for local use: the API server plus the Streamlit app and test tools.
+-r requirements-api.txt
+streamlit>=1.50,<2
+pandas>=2.0,<4
+httpx>=0.27,<1                   # only needed to run tests/test_api.py

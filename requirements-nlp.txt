@@ -1,0 +1,5 @@
+# OPTIONAL: better organisation/place detection in the Resume Analyzer.
+# The app works without it (regex fallback is used).
+#   pip install -r requirements-nlp.txt
+#   python -m spacy download en_core_web_sm
+spacy>=3.7

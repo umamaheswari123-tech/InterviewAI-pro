@@ -1,0 +1,75 @@
+QUICK START (Windows): double-click START.bat. The first run installs everything.
+
+INTERVIEWAI PRO (FINAL) - COMPLETE, SELF-CONTAINED PROJECT
+=====================================================
+
+This zip is the WHOLE project. You do not need any file from your old project and you
+must not copy anything in from ChatGPT or anywhere else.
+
+1) Extract the zip into a NEW, EMPTY folder (do not extract on top of your old folders).
+   Delete the old nested folder "interviewai-pro-v5/interviewai-pro-v5" and any
+   resume_parser.py / matcher.py / interview_engine.py you created by hand.
+
+2) Open Command Prompt in the extracted "interviewai-pro" folder (the one that contains frontend/streamlit/app.py):
+
+   py -3.11 -m venv venv
+   venv\Scripts\activate
+   pip install -r requirements.txt
+   python backend\tests\run_all.py
+   streamlit run frontend/streamlit/app.py
+
+   (If "py -3.11" is not found, use:  python -m venv venv )
+
+3) "python backend\tests\run_all.py" must end with  ALL TEST FILES PASSED.
+   If a line says FAILED, send me the full text printed above it.
+
+4) In the browser: Register first (the first account becomes Administrator).
+
+OPTIONAL (skip if they fail to install, the app works without them):
+   pip install -r requirements-nlp.txt
+   python -m spacy download en_core_web_sm
+   pip install -r requirements-voice.txt
+
+Database: SQLite file data\interviewai.db is created automatically.
+Public deployment: read docs/DEPLOYMENT.md first (CODE_EXEC=off, PostgreSQL DATABASE_URL).
+
+WEB APP (FastAPI + React) - optional second front end, same database and scoring:
+   uvicorn api.main:app --app-dir backend --port 8000
+   then open http://localhost:8000   (the React app is prebuilt in frontend/web/dist, Node is NOT needed)
+   API docs: http://localhost:8000/docs
+   React developers: cd web && npm install && npm test && npm run build
+
+IMPORTANT (camera features): requirements.txt pins opencv-python-headless<5. If you ever installed
+another OpenCV before, run:  pip uninstall -y opencv-python opencv-contrib-python opencv-python-headless
+then  pip install -r requirements.txt   and check:  python -c "import cv2; print(cv2.__version__, hasattr(cv2,'CascadeClassifier'))"
+(the last word must be True).  In the React web app click "Turn on camera" on the Mock or Adaptive interview
+screen, allow the camera in the browser, press "Check my position", then start the interview
+(monitoring starts by itself). The camera is optional.
+
+
+CAMERA / MIC "NOT SECURE" PROBLEM
+Browsers allow the camera and microphone only on https:// pages or on localhost. Open
+http://localhost:8501 (Streamlit) or http://localhost:8000 (React app). If you open the Network URL
+(for example http://10.68.9.198:8501) the browser says "Not secure" and shows no permission pop-up.
+After deployment (Render or Streamlit Cloud) the site is https and the normal pop-up appears.
+
+VOICE ANSWERS
+If the app says voice answers are not available:  pip install -r requirements-voice.txt  (inside the venv),
+then start the app again.
+
+
+UPGRADING FROM AN OLDER FOLDER (keep your users and history)
+1. Close the running app (Ctrl+C in its terminal).
+2. Extract the new zip into a NEW folder.
+3. Copy your old database file into the new folder, replacing nothing else:
+       OLD folder:  data\interviewai.db   ->   NEW folder:  backend\data\interviewai.db     (the folder was renamed: data is now inside backend)
+   (If you used PostgreSQL or MySQL there is nothing to copy: set the same DATABASE_URL.)
+   The app upgrades the tables by itself the first time it starts.
+4. Do NOT copy the old data\.jwt_secret (new place: backend\data\.jwt_secret) unless you want everyone to stay logged in. Without it everybody just logs in again.
+5. Open a terminal in the new folder and create the environment again (the old venv cannot be moved):
+       py -3.11 -m venv venv
+       .\venv\Scripts\Activate.ps1
+       pip install -r requirements.txt
+       pip install -r requirements-voice.txt
+6. Start:  uvicorn api.main:app --app-dir backend --port 8000   and open  http://localhost:8000
+7. After everything works you may delete the old folder.

@@ -1,0 +1,19 @@
+# Server only (FastAPI + React): no Streamlit. Used by Dockerfile and Render.
+# Tested with Python 3.11 and 3.12. Python 3.14 is too new for scikit-learn/numpy wheels, so use 3.11.
+scikit-learn>=1.3,<2
+numpy>=1.24,<3
+pdfplumber>=0.10,<1
+python-docx>=1.0,<2
+textstat>=0.7,<1
+matplotlib>=3.7,<4
+pillow>=13,<14; python_version >= "3.11"   # 12.x has known security advisories, fixed in 13 (needs Python 3.11+)
+pillow>=12,<13; python_version < "3.11"    # Python 3.10 cannot use Pillow 13: prefer Python 3.11 or 3.12
+opencv-python-headless>=4.8,<5   # must stay below 5: OpenCV 5 wheels dropped the Haar face detector
+reportlab>=4.0,<6
+sqlalchemy>=2.0,<3
+psycopg2-binary>=2.9,<3          # PostgreSQL driver (used when DATABASE_URL points to Postgres)
+pymysql>=1.1,<2                  # MySQL / MariaDB driver (used when DATABASE_URL points to MySQL)
+fastapi>=0.110,<1
+uvicorn>=0.29,<1
+python-multipart>=0.0.9,<1
+pyjwt>=2.8,<3

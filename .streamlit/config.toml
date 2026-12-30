@@ -1,0 +1,10 @@
+[server]
+maxUploadSize = 6
+headless = true
+
+[browser]
+gatherUsageStats = false
+
+[client]
+showErrorDetails = "none"     # visitors see a short message, not a Python traceback
+toolbarMode = "minimal"

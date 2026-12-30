@@ -1,0 +1,282 @@
+{
+  "python": [
+    {
+      "title": "Official Python Tutorial",
+      "url": "https://docs.python.org/3/tutorial/"
+    },
+    {
+      "title": "Kaggle Learn: Python",
+      "url": "https://www.kaggle.com/learn/python"
+    }
+  ],
+  "sql": [
+    {
+      "title": "W3Schools SQL Tutorial",
+      "url": "https://www.w3schools.com/sql/"
+    },
+    {
+      "title": "Kaggle Learn: Intro to SQL",
+      "url": "https://www.kaggle.com/learn/intro-to-sql"
+    }
+  ],
+  "git": [
+    {
+      "title": "Pro Git Book (free)",
+      "url": "https://git-scm.com/book/en/v2"
+    }
+  ],
+  "github": [
+    {
+      "title": "GitHub Docs: Get started",
+      "url": "https://docs.github.com/en/get-started"
+    }
+  ],
+  "javascript": [
+    {
+      "title": "MDN JavaScript Guide",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn/JavaScript"
+    }
+  ],
+  "html": [
+    {
+      "title": "MDN Learn Web Development",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn"
+    }
+  ],
+  "css": [
+    {
+      "title": "MDN Learn Web Development",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn"
+    }
+  ],
+  "react": [
+    {
+      "title": "React Official Learn",
+      "url": "https://react.dev/learn"
+    }
+  ],
+  "node.js": [
+    {
+      "title": "Node.js Learn",
+      "url": "https://nodejs.org/en/learn"
+    }
+  ],
+  "nodejs": [
+    {
+      "title": "Node.js Learn",
+      "url": "https://nodejs.org/en/learn"
+    }
+  ],
+  "mongodb": [
+    {
+      "title": "MongoDB Manual Tutorials",
+      "url": "https://www.mongodb.com/docs/manual/tutorial/"
+    }
+  ],
+  "flask": [
+    {
+      "title": "Flask Tutorial",
+      "url": "https://flask.palletsprojects.com/en/stable/tutorial/"
+    }
+  ],
+  "fastapi": [
+    {
+      "title": "FastAPI Tutorial",
+      "url": "https://fastapi.tiangolo.com/tutorial/"
+    }
+  ],
+  "django": [
+    {
+      "title": "Django Tutorial",
+      "url": "https://docs.djangoproject.com/en/stable/intro/tutorial01/"
+    }
+  ],
+  "rest": [
+    {
+      "title": "REST API Tutorial",
+      "url": "https://restfulapi.net/"
+    }
+  ],
+  "api": [
+    {
+      "title": "REST API Tutorial",
+      "url": "https://restfulapi.net/"
+    }
+  ],
+  "docker": [
+    {
+      "title": "Docker Get Started",
+      "url": "https://docs.docker.com/get-started/"
+    }
+  ],
+  "pandas": [
+    {
+      "title": "pandas: 10 minutes to pandas",
+      "url": "https://pandas.pydata.org/docs/user_guide/10min.html"
+    },
+    {
+      "title": "Kaggle Learn: Pandas",
+      "url": "https://www.kaggle.com/learn/pandas"
+    }
+  ],
+  "numpy": [
+    {
+      "title": "NumPy: Absolute Beginners",
+      "url": "https://numpy.org/doc/stable/user/absolute_beginners.html"
+    }
+  ],
+  "scikit-learn": [
+    {
+      "title": "scikit-learn User Guide",
+      "url": "https://scikit-learn.org/stable/user_guide.html"
+    }
+  ],
+  "machine learning": [
+    {
+      "title": "Kaggle Learn: Intro to Machine Learning",
+      "url": "https://www.kaggle.com/learn/intro-to-machine-learning"
+    }
+  ],
+  "deep learning": [
+    {
+      "title": "Kaggle Learn: Intro to Deep Learning",
+      "url": "https://www.kaggle.com/learn/intro-to-deep-learning"
+    }
+  ],
+  "nlp": [
+    {
+      "title": "spaCy 101",
+      "url": "https://spacy.io/usage/spacy-101"
+    },
+    {
+      "title": "NLTK Book",
+      "url": "https://www.nltk.org/book/"
+    }
+  ],
+  "spacy": [
+    {
+      "title": "spaCy 101",
+      "url": "https://spacy.io/usage/spacy-101"
+    }
+  ],
+  "tf-idf": [
+    {
+      "title": "scikit-learn: Text feature extraction",
+      "url": "https://scikit-learn.org/stable/modules/feature_extraction.html#text-feature-extraction"
+    }
+  ],
+  "overfitting": [
+    {
+      "title": "scikit-learn: Cross-validation",
+      "url": "https://scikit-learn.org/stable/modules/cross_validation.html"
+    }
+  ],
+  "cross-validation": [
+    {
+      "title": "scikit-learn: Cross-validation",
+      "url": "https://scikit-learn.org/stable/modules/cross_validation.html"
+    }
+  ],
+  "data visualization": [
+    {
+      "title": "Kaggle Learn: Data Visualization",
+      "url": "https://www.kaggle.com/learn/data-visualization"
+    }
+  ],
+  "power bi": [
+    {
+      "title": "Microsoft Power BI Learning",
+      "url": "https://learn.microsoft.com/en-us/power-bi/"
+    }
+  ],
+  "statistics": [
+    {
+      "title": "Khan Academy: Statistics & Probability",
+      "url": "https://www.khanacademy.org/math/statistics-probability"
+    }
+  ],
+  "data structures": [
+    {
+      "title": "GeeksforGeeks: Data Structures",
+      "url": "https://www.geeksforgeeks.org/data-structures/"
+    }
+  ],
+  "algorithms": [
+    {
+      "title": "GeeksforGeeks: Fundamentals of Algorithms",
+      "url": "https://www.geeksforgeeks.org/fundamentals-of-algorithms/"
+    }
+  ],
+  "oop": [
+    {
+      "title": "Python Tutorial: Classes",
+      "url": "https://docs.python.org/3/tutorial/classes.html"
+    }
+  ],
+  "object oriented": [
+    {
+      "title": "Python Tutorial: Classes",
+      "url": "https://docs.python.org/3/tutorial/classes.html"
+    }
+  ],
+  "dbms": [
+    {
+      "title": "GeeksforGeeks: DBMS",
+      "url": "https://www.geeksforgeeks.org/dbms/"
+    }
+  ],
+  "database": [
+    {
+      "title": "GeeksforGeeks: DBMS",
+      "url": "https://www.geeksforgeeks.org/dbms/"
+    }
+  ],
+  "operating system": [
+    {
+      "title": "GeeksforGeeks: Operating Systems",
+      "url": "https://www.geeksforgeeks.org/operating-systems/"
+    }
+  ],
+  "networking": [
+    {
+      "title": "GeeksforGeeks: Computer Networks",
+      "url": "https://www.geeksforgeeks.org/computer-network-tutorials/"
+    }
+  ],
+  "java": [
+    {
+      "title": "Dev.java Learn",
+      "url": "https://dev.java/learn/"
+    }
+  ],
+  "c++": [
+    {
+      "title": "LearnCpp.com",
+      "url": "https://www.learncpp.com/"
+    }
+  ],
+  "star": [
+    {
+      "title": "STAR method for behavioral answers",
+      "url": "https://www.indeed.com/career-advice/interviewing/how-to-use-the-star-interview-response-technique"
+    }
+  ],
+  "teamwork": [
+    {
+      "title": "STAR method for behavioral answers",
+      "url": "https://www.indeed.com/career-advice/interviewing/how-to-use-the-star-interview-response-technique"
+    }
+  ],
+  "leadership": [
+    {
+      "title": "STAR method for behavioral answers",
+      "url": "https://www.indeed.com/career-advice/interviewing/how-to-use-the-star-interview-response-technique"
+    }
+  ],
+  "communication": [
+    {
+      "title": "STAR method for behavioral answers",
+      "url": "https://www.indeed.com/career-advice/interviewing/how-to-use-the-star-interview-response-technique"
+    }
+  ]
+}

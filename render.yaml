@@ -1,0 +1,21 @@
+# Render blueprint for the FastAPI + React web app.
+# Steps: push to GitHub -> Render dashboard -> New -> Blueprint -> pick this repo.
+services:
+  - type: web
+    name: interviewai-pro
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements-api.txt && (pip install -r requirements-voice.txt || echo "optional voice packages skipped")
+    startCommand: uvicorn api.main:app --app-dir backend --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION      # Render's default Python is newer than the libraries support
+        value: 3.11.9
+      - key: TRUST_PROXY         # Render sits behind a proxy: use the real client address for rate limits
+        value: "1"
+      - key: CODE_EXEC           # coding round runs user code, keep it off on a public site
+        value: "off"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL        # paste your Postgres URL (Neon / Supabase / Render Postgres)
+        sync: false

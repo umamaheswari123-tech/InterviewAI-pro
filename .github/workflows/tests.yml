@@ -1,0 +1,46 @@
+name: tests
+on: [push, pull_request]
+jobs:
+  python:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.11"]
+        include:
+          - os: ubuntu-latest
+            python: "3.10"
+          - os: ubuntu-latest
+            python: "3.13"
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - run: pip install -r requirements.txt ruff
+      - run: ruff check backend frontend/streamlit
+      - run: python backend/tests/run_all.py
+      - name: Coverage must stay above 85%
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.11'
+        env:
+          RATE_LIMIT: "off"
+        run: |
+          pip install coverage
+          cd backend
+          for t in tests/test_*.py; do coverage run -p --source=api,modules "$t" > /dev/null; done
+          coverage combine
+          coverage report --fail-under=85
+  react:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci
+      - run: npm test

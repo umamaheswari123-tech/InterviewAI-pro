@@ -1,0 +1,18 @@
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+backend/data/*.db
+backend/data/*.db-*
+backend/data/*.corrupt-*
+backend/data/.jwt_secret
+.env
+.streamlit/secrets.toml
+test_output.txt
+*.log
+frontend/frontend/web/node_modules/
+# web/dist is committed on purpose so the site works without Node
+e2e/node_modules/
+e2e-fail-*.png
+a11y-fail.png

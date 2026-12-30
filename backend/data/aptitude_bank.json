@@ -1,0 +1,782 @@
+[
+  {
+    "id": "Q01",
+    "category": "quantitative",
+    "question": "A train 120 m long passes a pole in 6 seconds. What is its speed in km/h?",
+    "options": [
+      "54",
+      "72",
+      "60",
+      "80"
+    ],
+    "answer_index": 1,
+    "explanation": "Speed = 120/6 = 20 m/s. Multiply by 18/5 to get km/h: 20 x 3.6 = 72 km/h."
+  },
+  {
+    "id": "Q02",
+    "category": "quantitative",
+    "question": "If 20% of a number is 50, what is the number?",
+    "options": [
+      "200",
+      "225",
+      "250",
+      "300"
+    ],
+    "answer_index": 2,
+    "explanation": "20% of x = 50, so x = 50 / 0.20 = 250."
+  },
+  {
+    "id": "Q03",
+    "category": "quantitative",
+    "question": "What is the simple interest on Rs. 5000 at 8% per annum for 3 years?",
+    "options": [
+      "Rs. 1000",
+      "Rs. 1200",
+      "Rs. 1400",
+      "Rs. 1600"
+    ],
+    "answer_index": 1,
+    "explanation": "SI = P x R x T / 100 = 5000 x 8 x 3 / 100 = 1200."
+  },
+  {
+    "id": "Q04",
+    "category": "quantitative",
+    "question": "If A:B = 2:3 and B:C = 4:5, then A:B:C = ?",
+    "options": [
+      "8:12:15",
+      "2:3:5",
+      "6:9:10",
+      "8:10:15"
+    ],
+    "answer_index": 0,
+    "explanation": "Make B equal: A:B = 8:12 and B:C = 12:15, so A:B:C = 8:12:15."
+  },
+  {
+    "id": "Q05",
+    "category": "quantitative",
+    "question": "What is the average of the first five positive multiples of 3?",
+    "options": [
+      "6",
+      "9",
+      "10",
+      "12"
+    ],
+    "answer_index": 1,
+    "explanation": "Numbers are 3, 6, 9, 12, 15. Sum = 45, average = 45/5 = 9."
+  },
+  {
+    "id": "Q06",
+    "category": "quantitative",
+    "question": "A can finish a job in 10 days and B in 15 days. Working together, how many days will they take?",
+    "options": [
+      "5",
+      "6",
+      "8",
+      "12"
+    ],
+    "answer_index": 1,
+    "explanation": "Combined rate = 1/10 + 1/15 = 5/30 = 1/6 per day, so 6 days."
+  },
+  {
+    "id": "Q07",
+    "category": "quantitative",
+    "question": "A price is increased by 25% and then decreased by 20%. What is the net change?",
+    "options": [
+      "5% increase",
+      "5% decrease",
+      "No change",
+      "2% decrease"
+    ],
+    "answer_index": 2,
+    "explanation": "1.25 x 0.80 = 1.00, so the final price equals the original price."
+  },
+  {
+    "id": "Q08",
+    "category": "quantitative",
+    "question": "An article costs Rs. 800. At what price must it be sold to earn a 20% profit?",
+    "options": [
+      "Rs. 920",
+      "Rs. 960",
+      "Rs. 1000",
+      "Rs. 1040"
+    ],
+    "answer_index": 1,
+    "explanation": "Selling price = 800 x 1.20 = 960."
+  },
+  {
+    "id": "Q09",
+    "category": "quantitative",
+    "question": "Two fair dice are rolled. What is the probability that the sum is 7?",
+    "options": [
+      "1/12",
+      "1/6",
+      "1/9",
+      "5/36"
+    ],
+    "answer_index": 1,
+    "explanation": "Favourable outcomes: (1,6),(2,5),(3,4),(4,3),(5,2),(6,1) = 6 out of 36 = 1/6."
+  },
+  {
+    "id": "Q10",
+    "category": "quantitative",
+    "question": "A boat's speed in still water is 10 km/h and the stream flows at 2 km/h. How long to travel 12 km downstream?",
+    "options": [
+      "1 hour",
+      "1.2 hours",
+      "1.5 hours",
+      "2 hours"
+    ],
+    "answer_index": 0,
+    "explanation": "Downstream speed = 10 + 2 = 12 km/h, so time = 12/12 = 1 hour."
+  },
+  {
+    "id": "L01",
+    "category": "logical",
+    "question": "Find the next number: 2, 6, 12, 20, 30, ?",
+    "options": [
+      "40",
+      "42",
+      "44",
+      "36"
+    ],
+    "answer_index": 1,
+    "explanation": "Differences are 4, 6, 8, 10, so the next difference is 12 and 30 + 12 = 42."
+  },
+  {
+    "id": "L02",
+    "category": "logical",
+    "question": "Which one is the odd one out?",
+    "options": [
+      "Python",
+      "Java",
+      "HTML",
+      "C++"
+    ],
+    "answer_index": 2,
+    "explanation": "Python, Java and C++ are programming languages; HTML is a markup language."
+  },
+  {
+    "id": "L03",
+    "category": "logical",
+    "question": "If CAT is coded as 24 (sum of letter positions: 3 + 1 + 20), what is the code for DOG?",
+    "options": [
+      "24",
+      "26",
+      "28",
+      "30"
+    ],
+    "answer_index": 1,
+    "explanation": "D=4, O=15, G=7, and 4 + 15 + 7 = 26."
+  },
+  {
+    "id": "L04",
+    "category": "logical",
+    "question": "Pointing to a man, Ravi says, 'He is the son of my mother's only son.' How is the man related to Ravi?",
+    "options": [
+      "Brother",
+      "Son",
+      "Nephew",
+      "Father"
+    ],
+    "answer_index": 1,
+    "explanation": "Ravi's mother's only son is Ravi himself, so the man is Ravi's son."
+  },
+  {
+    "id": "L05",
+    "category": "logical",
+    "question": "A man walks 5 km north, turns right and walks 3 km, then turns right again and walks 5 km. How far is he from the starting point?",
+    "options": [
+      "3 km",
+      "5 km",
+      "8 km",
+      "13 km"
+    ],
+    "answer_index": 0,
+    "explanation": "North 5 and then south 5 cancel out, leaving only the 3 km eastward displacement."
+  },
+  {
+    "id": "L06",
+    "category": "logical",
+    "question": "Statements: All engineers are graduates. Some graduates are teachers. Conclusions: I. Some engineers are teachers. II. Some graduates are engineers.",
+    "options": [
+      "Only I follows",
+      "Only II follows",
+      "Both follow",
+      "Neither follows"
+    ],
+    "answer_index": 1,
+    "explanation": "'All engineers are graduates' gives 'Some graduates are engineers' (conversion). Conclusion I does not follow."
+  },
+  {
+    "id": "L07",
+    "category": "logical",
+    "question": "Find the next letter: A, C, F, J, O, ?",
+    "options": [
+      "T",
+      "U",
+      "V",
+      "S"
+    ],
+    "answer_index": 1,
+    "explanation": "Position gaps are +2, +3, +4, +5, so next is +6: O(15) + 6 = 21 = U."
+  },
+  {
+    "id": "L08",
+    "category": "logical",
+    "question": "What is the angle between the hour and minute hands of a clock at 3:00?",
+    "options": [
+      "60 degrees",
+      "75 degrees",
+      "90 degrees",
+      "120 degrees"
+    ],
+    "answer_index": 2,
+    "explanation": "At 3:00 the hands are 3 hours apart: 3 x 30 = 90 degrees."
+  },
+  {
+    "id": "L09",
+    "category": "logical",
+    "question": "3 : 27 :: 4 : ?",
+    "options": [
+      "16",
+      "48",
+      "64",
+      "81"
+    ],
+    "answer_index": 2,
+    "explanation": "27 = 3 cubed, so the answer is 4 cubed = 64."
+  },
+  {
+    "id": "L10",
+    "category": "logical",
+    "question": "A father is 3 times as old as his son. After 12 years he will be twice as old as the son. What is the son's present age?",
+    "options": [
+      "10",
+      "12",
+      "15",
+      "18"
+    ],
+    "answer_index": 1,
+    "explanation": "3S + 12 = 2(S + 12) gives S = 12."
+  },
+  {
+    "id": "V01",
+    "category": "verbal",
+    "question": "Choose the synonym of 'Meticulous'.",
+    "options": [
+      "Careless",
+      "Careful",
+      "Hasty",
+      "Lazy"
+    ],
+    "answer_index": 1,
+    "explanation": "Meticulous means showing great attention to detail, which is 'careful'."
+  },
+  {
+    "id": "V02",
+    "category": "verbal",
+    "question": "Choose the antonym of 'Scarce'.",
+    "options": [
+      "Rare",
+      "Abundant",
+      "Limited",
+      "Tiny"
+    ],
+    "answer_index": 1,
+    "explanation": "Scarce means in short supply; the opposite is 'abundant'."
+  },
+  {
+    "id": "V03",
+    "category": "verbal",
+    "question": "He has been working here ___ 2019.",
+    "options": [
+      "for",
+      "since",
+      "from",
+      "by"
+    ],
+    "answer_index": 1,
+    "explanation": "'Since' is used with a specific point in time (2019)."
+  },
+  {
+    "id": "V04",
+    "category": "verbal",
+    "question": "The committee ___ its decision yesterday.",
+    "options": [
+      "announce",
+      "announced",
+      "announcing",
+      "has announce"
+    ],
+    "answer_index": 1,
+    "explanation": "'Yesterday' needs the simple past tense: announced."
+  },
+  {
+    "id": "V05",
+    "category": "verbal",
+    "question": "Choose the grammatically correct sentence.",
+    "options": [
+      "Each of the students have submitted the assignment.",
+      "Each of the students has submitted the assignment.",
+      "Each of the students are submitting the assignment.",
+      "Each students has submitted the assignment."
+    ],
+    "answer_index": 1,
+    "explanation": "'Each' is singular, so it takes 'has'."
+  },
+  {
+    "id": "V06",
+    "category": "verbal",
+    "question": "One word for 'a person who can speak many languages':",
+    "options": [
+      "Polyglot",
+      "Bilingual",
+      "Orator",
+      "Linguist"
+    ],
+    "answer_index": 0,
+    "explanation": "A polyglot speaks several languages; bilingual means two, a linguist studies language."
+  },
+  {
+    "id": "V07",
+    "category": "verbal",
+    "question": "What does the idiom 'break the ice' mean?",
+    "options": [
+      "Damage something",
+      "Begin a friendly conversation",
+      "Stop working",
+      "Feel very cold"
+    ],
+    "answer_index": 1,
+    "explanation": "To break the ice is to ease tension and start a conversation in a social situation."
+  },
+  {
+    "id": "V08",
+    "category": "verbal",
+    "question": "Choose the synonym of 'Eloquent'.",
+    "options": [
+      "Silent",
+      "Articulate",
+      "Confused",
+      "Rude"
+    ],
+    "answer_index": 1,
+    "explanation": "Eloquent means fluent and persuasive in speaking; 'articulate' is the closest."
+  },
+  {
+    "id": "V09",
+    "category": "verbal",
+    "question": "She is very good ___ mathematics.",
+    "options": [
+      "in",
+      "at",
+      "on",
+      "with"
+    ],
+    "answer_index": 1,
+    "explanation": "The correct collocation is 'good at'."
+  },
+  {
+    "id": "V10",
+    "category": "verbal",
+    "question": "Choose the correct spelling.",
+    "options": [
+      "Acomodate",
+      "Accommodate",
+      "Accomodate",
+      "Acommodate"
+    ],
+    "answer_index": 1,
+    "explanation": "Accommodate has double c and double m."
+  },
+  {
+    "id": "Q31",
+    "category": "quantitative",
+    "question": "Find the simple interest on Rs. 5000 at 8% per annum for 3 years.",
+    "options": [
+      "1000",
+      "1200",
+      "1400",
+      "1600"
+    ],
+    "answer_index": 1,
+    "explanation": "SI = P x R x T / 100 = 5000 x 8 x 3 / 100 = 1200."
+  },
+  {
+    "id": "Q32",
+    "category": "quantitative",
+    "question": "The average of 5 numbers is 24. If one number, 14, is removed, what is the average of the remaining numbers?",
+    "options": [
+      "25",
+      "26",
+      "26.5",
+      "27"
+    ],
+    "answer_index": 2,
+    "explanation": "Total = 5 x 24 = 120. After removing 14 the total is 106 for 4 numbers, so the average is 106 / 4 = 26.5."
+  },
+  {
+    "id": "Q33",
+    "category": "quantitative",
+    "question": "Two numbers are in the ratio 3 : 5 and their sum is 64. What is the larger number?",
+    "options": [
+      "36",
+      "40",
+      "45",
+      "32"
+    ],
+    "answer_index": 1,
+    "explanation": "The parts add to 8, so one part = 64 / 8 = 8. The larger number = 5 x 8 = 40."
+  },
+  {
+    "id": "Q34",
+    "category": "quantitative",
+    "question": "A can finish a work in 10 days and B can finish it in 15 days. In how many days will they finish it together?",
+    "options": [
+      "5",
+      "6",
+      "7.5",
+      "8"
+    ],
+    "answer_index": 1,
+    "explanation": "Work per day = 1/10 + 1/15 = 5/30 = 1/6, so they need 6 days."
+  },
+  {
+    "id": "Q35",
+    "category": "quantitative",
+    "question": "A number is increased by 20% and then the result is decreased by 20%. What is the net change?",
+    "options": [
+      "No change",
+      "4% decrease",
+      "4% increase",
+      "2% decrease"
+    ],
+    "answer_index": 1,
+    "explanation": "1.2 x 0.8 = 0.96, so the final value is 96% of the original: a 4% decrease."
+  },
+  {
+    "id": "Q36",
+    "category": "quantitative",
+    "question": "An article is bought for Rs. 800 and sold at a 20% profit. What is the selling price?",
+    "options": [
+      "Rs. 940",
+      "Rs. 960",
+      "Rs. 980",
+      "Rs. 1000"
+    ],
+    "answer_index": 1,
+    "explanation": "Profit = 20% of 800 = 160, so SP = 800 + 160 = 960."
+  },
+  {
+    "id": "Q37",
+    "category": "quantitative",
+    "question": "A boat goes 15 km/h in still water and the stream flows at 5 km/h. How long will it take to travel 40 km downstream?",
+    "options": [
+      "2 hours",
+      "2.67 hours",
+      "3 hours",
+      "4 hours"
+    ],
+    "answer_index": 0,
+    "explanation": "Downstream speed = 15 + 5 = 20 km/h. Time = 40 / 20 = 2 hours."
+  },
+  {
+    "id": "Q38",
+    "category": "quantitative",
+    "question": "Two fair dice are thrown. What is the probability that the sum is 7?",
+    "options": [
+      "1/12",
+      "1/6",
+      "1/9",
+      "5/36"
+    ],
+    "answer_index": 1,
+    "explanation": "There are 36 outcomes and 6 of them give a sum of 7, so the probability is 6/36 = 1/6."
+  },
+  {
+    "id": "Q39",
+    "category": "quantitative",
+    "question": "In how many different ways can the letters of the word LEVEL be arranged?",
+    "options": [
+      "120",
+      "60",
+      "30",
+      "15"
+    ],
+    "answer_index": 2,
+    "explanation": "There are 5 letters with L repeated twice and E repeated twice: 5! / (2! x 2!) = 120 / 4 = 30."
+  },
+  {
+    "id": "Q40",
+    "category": "quantitative",
+    "question": "What is the compound interest on Rs. 10000 at 10% per annum for 2 years?",
+    "options": [
+      "Rs. 2000",
+      "Rs. 2100",
+      "Rs. 2200",
+      "Rs. 2500"
+    ],
+    "answer_index": 1,
+    "explanation": "Amount = 10000 x 1.1 x 1.1 = 12100, so CI = 12100 - 10000 = 2100."
+  },
+  {
+    "id": "Q41",
+    "category": "logical",
+    "question": "Find the next number: 2, 6, 12, 20, 30, ?",
+    "options": [
+      "40",
+      "42",
+      "44",
+      "48"
+    ],
+    "answer_index": 1,
+    "explanation": "The differences are 4, 6, 8, 10, so the next difference is 12 and the next number is 30 + 12 = 42."
+  },
+  {
+    "id": "Q42",
+    "category": "logical",
+    "question": "Find the next number: 3, 6, 11, 18, 27, ?",
+    "options": [
+      "36",
+      "38",
+      "40",
+      "42"
+    ],
+    "answer_index": 1,
+    "explanation": "The differences are 3, 5, 7, 9, so the next difference is 11 and the next number is 27 + 11 = 38."
+  },
+  {
+    "id": "Q43",
+    "category": "logical",
+    "question": "Find the next letter: A, C, F, J, O, ?",
+    "options": [
+      "S",
+      "T",
+      "U",
+      "V"
+    ],
+    "answer_index": 2,
+    "explanation": "Positions are 1, 3, 6, 10, 15. The gaps grow by 1, so the next position is 21, which is U."
+  },
+  {
+    "id": "Q44",
+    "category": "logical",
+    "question": "All cats are animals. All animals need food. Which conclusion follows?",
+    "options": [
+      "All cats need food",
+      "All animals are cats",
+      "No cat needs food",
+      "Some food needs cats"
+    ],
+    "answer_index": 0,
+    "explanation": "If every cat is an animal and every animal needs food, then every cat needs food."
+  },
+  {
+    "id": "Q45",
+    "category": "logical",
+    "question": "Ravi walks 10 m north, turns right and walks 5 m, then turns right again and walks 10 m. How far is he from the starting point?",
+    "options": [
+      "5 m",
+      "10 m",
+      "15 m",
+      "25 m"
+    ],
+    "answer_index": 0,
+    "explanation": "He goes north 10, east 5, then south 10, so he is back on the starting line and 5 m east of it."
+  },
+  {
+    "id": "Q46",
+    "category": "logical",
+    "question": "Pointing to a man, Rina says, \"He is the son of my mother's only brother.\" How is the man related to Rina?",
+    "options": [
+      "Brother",
+      "Cousin",
+      "Uncle",
+      "Nephew"
+    ],
+    "answer_index": 1,
+    "explanation": "Her mother's brother is her maternal uncle, and his son is her cousin."
+  },
+  {
+    "id": "Q47",
+    "category": "logical",
+    "question": "If CAT is coded as 24 (using the letter positions A=1, B=2, ... and adding them), what is the code for DOG?",
+    "options": [
+      "24",
+      "26",
+      "28",
+      "30"
+    ],
+    "answer_index": 1,
+    "explanation": "CAT = 3 + 1 + 20 = 24. DOG = 4 + 15 + 7 = 26."
+  },
+  {
+    "id": "Q48",
+    "category": "logical",
+    "question": "Which number is the odd one out?",
+    "options": [
+      "27",
+      "64",
+      "100",
+      "125"
+    ],
+    "answer_index": 2,
+    "explanation": "27, 64 and 125 are perfect cubes (3, 4 and 5 cubed). 100 is not a cube."
+  },
+  {
+    "id": "Q49",
+    "category": "logical",
+    "question": "What is the angle between the hour hand and the minute hand of a clock at 3:30?",
+    "options": [
+      "60 degrees",
+      "75 degrees",
+      "90 degrees",
+      "105 degrees"
+    ],
+    "answer_index": 1,
+    "explanation": "At 3:30 the hour hand is at 105 degrees and the minute hand is at 180 degrees, so the angle is 75 degrees."
+  },
+  {
+    "id": "Q50",
+    "category": "logical",
+    "question": "Today is Wednesday. What day of the week will it be after 100 days?",
+    "options": [
+      "Thursday",
+      "Friday",
+      "Saturday",
+      "Sunday"
+    ],
+    "answer_index": 1,
+    "explanation": "100 = 14 x 7 + 2, so the day moves 2 days ahead: Wednesday + 2 = Friday."
+  },
+  {
+    "id": "Q51",
+    "category": "verbal",
+    "question": "Choose the word closest in meaning to ABUNDANT.",
+    "options": [
+      "Scarce",
+      "Plentiful",
+      "Rare",
+      "Tiny"
+    ],
+    "answer_index": 1,
+    "explanation": "Abundant means existing in large quantities, which is the same as plentiful."
+  },
+  {
+    "id": "Q52",
+    "category": "verbal",
+    "question": "Choose the word opposite in meaning to EXPAND.",
+    "options": [
+      "Grow",
+      "Contract",
+      "Stretch",
+      "Enlarge"
+    ],
+    "answer_index": 1,
+    "explanation": "To expand is to become larger. The opposite is to contract."
+  },
+  {
+    "id": "Q53",
+    "category": "verbal",
+    "question": "Fill in the blank: She has been working here ___ 2019.",
+    "options": [
+      "since",
+      "for",
+      "from",
+      "by"
+    ],
+    "answer_index": 0,
+    "explanation": "Since is used with a starting point in time, such as a year."
+  },
+  {
+    "id": "Q54",
+    "category": "verbal",
+    "question": "Choose the correctly spelled word.",
+    "options": [
+      "Accomodate",
+      "Accommodate",
+      "Acommodate",
+      "Acomodate"
+    ],
+    "answer_index": 1,
+    "explanation": "The correct spelling has a double c and a double m: accommodate."
+  },
+  {
+    "id": "Q55",
+    "category": "verbal",
+    "question": "What does the idiom \"break the ice\" mean?",
+    "options": [
+      "To start a conversation in an awkward situation",
+      "To damage something",
+      "To feel very cold",
+      "To end a friendship"
+    ],
+    "answer_index": 0,
+    "explanation": "To break the ice means to make people feel comfortable at the start of a meeting or conversation."
+  },
+  {
+    "id": "Q56",
+    "category": "verbal",
+    "question": "Choose the grammatically correct sentence.",
+    "options": [
+      "Everyone in the team have completed the task.",
+      "Everyone in the team has completed the task.",
+      "Everyone in the team are completed the task.",
+      "Everyone in the teams has complete the task."
+    ],
+    "answer_index": 1,
+    "explanation": "Everyone is singular, so it takes has, and the verb phrase has completed is correct."
+  },
+  {
+    "id": "Q57",
+    "category": "verbal",
+    "question": "One word for a person who can speak many languages:",
+    "options": [
+      "Polyglot",
+      "Orator",
+      "Bilingual",
+      "Translator"
+    ],
+    "answer_index": 0,
+    "explanation": "A polyglot is a person who knows and uses several languages."
+  },
+  {
+    "id": "Q58",
+    "category": "verbal",
+    "question": "Choose the odd word out.",
+    "options": [
+      "Apple",
+      "Mango",
+      "Carrot",
+      "Banana"
+    ],
+    "answer_index": 2,
+    "explanation": "Apple, mango and banana are fruits. Carrot is a vegetable."
+  },
+  {
+    "id": "Q59",
+    "category": "verbal",
+    "question": "Fill in the blank: Her explanation was so ___ that everyone understood it immediately.",
+    "options": [
+      "confusing",
+      "lucid",
+      "vague",
+      "lengthy"
+    ],
+    "answer_index": 1,
+    "explanation": "Lucid means clear and easy to understand, which fits the sentence."
+  },
+  {
+    "id": "Q60",
+    "category": "verbal",
+    "question": "Doctor is to hospital as teacher is to ___.",
+    "options": [
+      "school",
+      "student",
+      "book",
+      "exam"
+    ],
+    "answer_index": 0,
+    "explanation": "A doctor works in a hospital, and a teacher works in a school."
+  }
+]

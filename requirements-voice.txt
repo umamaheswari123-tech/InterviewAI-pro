@@ -1,0 +1,4 @@
+# OPTIONAL: offline voice-to-text. Skip this file if pocketsphinx fails to build
+# (common on Windows without Microsoft C++ Build Tools). The app works without it.
+SpeechRecognition>=3.10
+pocketsphinx>=5.0
