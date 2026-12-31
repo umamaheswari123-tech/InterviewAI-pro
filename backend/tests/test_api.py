@@ -4,6 +4,7 @@ Run from the project root:   python backend/tests/test_api.py
 """
 import io
 import os
+os.environ["REQUIRE_EMAIL"] = "off"  # this file registers test users without email
 os.environ.setdefault("RATE_LIMIT", "off")   # tests make many calls from one address
 import sys
 import tempfile

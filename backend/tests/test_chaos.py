@@ -1,6 +1,7 @@
 """Hostile and unlucky situations: pathological text, junk files, many users at once. Nothing may hang or crash.
 Run from the project folder:   python backend/tests/test_chaos.py"""
 import os
+os.environ["REQUIRE_EMAIL"] = "off"  # this file registers test users without email
 import signal
 import struct
 import sys

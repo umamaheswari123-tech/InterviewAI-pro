@@ -3,6 +3,7 @@ adaptive difficulty, company profiles, learning path, response timing, preferenc
 Run from the project root:   python backend/tests/test_paper_features.py"""
 import io
 import os
+os.environ["REQUIRE_EMAIL"] = "off"  # this file registers test users without email
 os.environ.setdefault("RATE_LIMIT", "off")   # tests make many calls from one address
 import random
 import sys

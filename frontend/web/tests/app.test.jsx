@@ -53,6 +53,7 @@ describe('authentication', () => {
     render(<App />)
     await userEvent.click(await screen.findByRole('tab', { name: 'Register' }))
     await userEvent.type(screen.getByLabelText(/Username/), 'newuser')
+    await userEvent.type(screen.getByLabelText(/^Email/), 'a@b.co')
     await userEvent.type(screen.getByLabelText(/^Password/), 'short')
     await userEvent.type(screen.getByLabelText(/Confirm password/), 'short')
     await userEvent.click(screen.getByRole('button', { name: 'Create account' }))
@@ -397,6 +398,26 @@ describe('code editor keys', () => {
   })
 })
 
+describe('reset by email', () => {
+  it('requests a code and sets a new password', async () => {
+    let used
+    mockFetch({
+      'GET /api/auth/email-reset': () => ({ enabled: true }),
+      'POST /api/auth/email-reset/request': () => ({ message: 'Code sent.' }),
+      'POST /api/auth/email-reset/confirm': (b) => { used = b; return { ok: true } },
+    })
+    render(<App />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Forgot password?' }))
+    await userEvent.type(await screen.findByLabelText('Your username or email'), 'uma')
+    await userEvent.click(screen.getByRole('button', { name: 'Email me a code' }))
+    expect(await screen.findByText('Code sent.')).toBeInTheDocument()
+    await userEvent.type(screen.getByLabelText('Code from email'), 'ABCD2345')
+    await userEvent.type(screen.getByLabelText('Choose a new password'), 'Newpass123')
+    await userEvent.click(screen.getByRole('button', { name: 'Reset with email code' }))
+    await waitFor(() => expect(used).toEqual({ identifier: 'uma', code: 'ABCD2345', new_password: 'Newpass123' }))
+  })
+})
+
 describe('helpers', () => {
   it('encodeWav writes a valid 16 kHz mono 16-bit PCM header and clamps samples', async () => {
     const blob = encodeWav(new Float32Array([0, 0.5, -0.5, 2, -2]), 16000)
@@ -697,20 +718,21 @@ describe('home page, roles and login', () => {
     expect(await screen.findByLabelText('Target role')).toHaveValue('Cloud Engineer')
   })
 
-  it('email is optional when registering and login says username or email', async () => {
+  it('email is required when registering and login says username or email', async () => {
     let sent
     mockFetch({ 'POST /api/auth/register': (b) => { sent = b; return { token: 't', user: USER } } })
     render(<App />)
     expect(await screen.findByLabelText(/Username or email/)).toBeInTheDocument()
     await userEvent.click(screen.getByRole('tab', { name: 'Register' }))
-    const email = screen.getByLabelText(/Email \(optional/)
-    expect(email).not.toBeRequired()
+    const email = screen.getByLabelText(/^Email/)
+    expect(email).toBeRequired()
+    await userEvent.type(email, 'new@example.com')
     await userEvent.type(screen.getByLabelText(/^Username/), 'newuser')
     await userEvent.type(screen.getByLabelText(/^Password/), 'Goodpass1')
     await userEvent.type(screen.getByLabelText(/Confirm password/), 'Goodpass1')
     await userEvent.click(screen.getByRole('button', { name: 'Create account' }))
     await waitFor(() => expect(sent).toBeTruthy())
-    expect(sent.email).toBe('')
+    expect(sent.email).toBe('new@example.com')
   })
 })
 
@@ -722,6 +744,7 @@ describe('recovery, revision, simulation, readiness, admin and mobile menu', () 
     render(<App />)
     await userEvent.click(await screen.findByRole('tab', { name: 'Register' }))
     await userEvent.type(screen.getByLabelText(/^Username/), 'newuser')
+    await userEvent.type(screen.getByLabelText(/^Email/), 'new@example.com')
     await userEvent.type(screen.getByLabelText(/^Password/), 'Goodpass1')
     await userEvent.type(screen.getByLabelText(/Confirm password/), 'Goodpass1')
     await userEvent.click(screen.getByRole('button', { name: 'Create account' }))

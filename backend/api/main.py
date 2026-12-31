@@ -171,10 +171,11 @@ def faculty_user(user=Depends(current_user)):
     return user
 
 
-from api import bodylimit, classroom, extras, tools3  # noqa: E402  (needs current_user / admin_user from above)
+from api import bodylimit, classroom, email_reset, extras, tools3  # noqa: E402  (needs current_user / admin_user from above)
 extras.register(app, current_user, admin_user, faculty_user)
 classroom.register(app, current_user, faculty_user)
 tools3.register(app, current_user, faculty_user)
+email_reset.register(app)
 app.add_middleware(bodylimit.BodyLimit)
 
 
@@ -323,6 +324,8 @@ class RoleIn(BaseModel):
 # ------------------------------------------------------------------ auth
 @app.post("/api/auth/register")
 def register(body: RegisterIn):
+    if auth.email_required() and not body.email.strip():
+        raise HTTPException(400, "Email is required.")
     user, err = auth.register(body.username, body.password, body.confirm, body.email)
     if err:
         raise HTTPException(400, err)
@@ -343,6 +346,20 @@ def login(body: LoginIn):
 @app.get("/api/me")
 def me(user=Depends(current_user)):
     return user
+
+
+class EmailIn(BaseModel):
+    password: str = Field(max_length=128)
+    email: str = Field(max_length=120)
+
+
+@app.put("/api/me/email")
+def change_email(body: EmailIn, user=Depends(current_user)):
+    err = auth.update_email(user, body.password, body.email)
+    if err:
+        raise HTTPException(400, err)
+    db.add_audit(user["username"], "account.email_change", user["username"])
+    return {"ok": True, "email": body.email.strip()}
 
 
 @app.post("/api/me/password")

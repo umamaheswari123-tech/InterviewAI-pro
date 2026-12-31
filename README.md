@@ -418,3 +418,6 @@ With `CODE_EXEC=off` (Render), Python runs in the student's browser with Pyodide
 ## Safety limits
 - Requests over 8 MB are refused. Document-building and file-reading routes allow 120 requests a minute per address.
 - Render and Docker install the versions in `requirements-lock.txt`, so a new library release cannot change a deploy by surprise.
+
+## Email (forgot password)
+Optional. Set `BREVO_API_KEY` and `MAIL_FROM` (a sender verified in Brevo). Without them the app works as before and the recovery code is the way to reset. Email addresses are not verified at registration.

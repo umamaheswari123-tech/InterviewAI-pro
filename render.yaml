@@ -17,6 +17,10 @@ services:
         value: "off"
       - key: ADMIN_USERNAME      # your username (lowercase): only this account becomes admin
         sync: false
+      - key: BREVO_API_KEY       # email for "forgot password" (optional, brevo.com)
+        sync: false
+      - key: MAIL_FROM           # the sender address you verified in Brevo
+        sync: false
       - key: JWT_SECRET
         generateValue: true
       - key: DATABASE_URL        # paste your Postgres URL (Neon / Supabase / Render Postgres)

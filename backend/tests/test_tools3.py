@@ -60,3 +60,17 @@ ok(ratelimit.bucket_for("/api/resume/build/pdf", "POST") == "heavy", "costly rou
 ok(ratelimit.bucket_for("/api/me", "GET") == "default", "normal route unchanged")
 
 done("limits")
+
+os.environ["REQUIRE_EMAIL"] = "on"
+with c_factory() as c:
+    new = {"username": "mailuser", "password": "Goodpass123", "confirm": "Goodpass123"}
+    ok(c.post("/api/auth/register", json=new).status_code == 400, "email required")
+    ok(c.post("/api/auth/register", json={**new, "email": "bad"}).status_code == 400, "bad email")
+    r = c.post("/api/auth/register", json={**new, "email": "m@example.com"})
+    ok(r.status_code == 200, "with email")
+    head = {"Authorization": "Bearer " + r.json()["token"]}
+    put = lambda pw, mail: c.put("/api/me/email", json={"password": pw, "email": mail}, headers=head).status_code
+    ok(put("wrong", "n@example.com") == 400, "password needed")
+    ok(put("Goodpass123", "n@example.com") == 200 and put("Goodpass123", "N@example.com") == 200, "change own email")
+
+done("email")

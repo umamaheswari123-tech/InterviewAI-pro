@@ -111,12 +111,13 @@ def render_auth():
     with tab_register:
         with st.form("register_form"):
             r_user = st.text_input("Choose a username", max_chars=40, help="3-30 characters: letters, numbers, . _ -")
-            r_email = st.text_input("Email (optional)", max_chars=120, help="Not required. Leave it blank if you like: you can always log in with your username.")
+            r_email = st.text_input("Email", max_chars=120)
             r_pass = st.text_input("Password (min 8 characters, letters + numbers)", type="password", max_chars=128)
             r_conf = st.text_input("Confirm password", type="password", max_chars=128)
             r_submit = st.form_submit_button("Create account", type="primary")
         if r_submit:
-            user, err = auth.register(r_user, r_pass, r_conf, r_email)
+            user, err = ((None, "Email is required.") if auth.email_required() and not r_email.strip()
+                             else auth.register(r_user, r_pass, r_conf, r_email))
             if err:
                 st.error(err)
             else:

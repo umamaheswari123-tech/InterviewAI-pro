@@ -18,6 +18,7 @@ import importlib.util
 import io
 import json
 import os
+os.environ["REQUIRE_EMAIL"] = "off"  # these flows register without email
 os.environ.setdefault("RATE_LIMIT", "off")   # tests make many calls from one address
 import subprocess
 import sys

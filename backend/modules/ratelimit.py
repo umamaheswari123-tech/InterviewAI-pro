@@ -32,7 +32,8 @@ def enabled():
 # stopped per ACCOUNT instead ("user": login attempts, "reset": recovery-code attempts).
 LIMITERS = {"auth": RateLimiter(120, 60), "frame": RateLimiter(120, 60), "default": RateLimiter(900, 60),
             "user": RateLimiter(10, 60), "reset": RateLimiter(8, 900),
-            "heavy": RateLimiter(120, 60)}   # builds documents or reads files: costly on a small server
+            "heavy": RateLimiter(120, 60),     # builds documents or reads files: costly on a small server
+            "mail": RateLimiter(3, 3600)}      # reset emails per account
 
 
 def client_address(headers, peer):
@@ -46,6 +47,8 @@ def client_address(headers, peer):
 
 
 def bucket_for(path, method):
+    if path.startswith("/api/auth/email-reset/"):
+        return "auth"                       # password guessing limit
     if path.startswith("/api/auth/") and method == "POST":
         return "auth"
     if path.startswith("/api/proctor/frame"):

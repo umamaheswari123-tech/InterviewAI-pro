@@ -48,7 +48,26 @@ def validate_registration(username, password, confirm, email=""):
     if password != confirm:
         return "Passwords do not match."
     if email and (len(email) > 120 or not EMAIL_RE.match(email)):
-        return "Email address looks invalid or too long (or leave it blank)."
+        return "Email address looks invalid or too long."
+    return None
+
+
+def email_required():
+    """New accounts need an email unless REQUIRE_EMAIL=off."""
+    return os.getenv("REQUIRE_EMAIL", "on").strip().lower() != "off"
+
+
+def update_email(user, password, email):
+    """Add or change the email of a logged-in user. Returns an error message, or None."""
+    row = db.get_user(user["username"])
+    if not row or not verify_password(password or "", row["password_hash"]):
+        return "Current password is incorrect."
+    email = (email or "").strip()
+    if len(email) > 120 or not EMAIL_RE.match(email):
+        return "Enter a valid email address."
+    if email.lower() != (row["email"] or "").lower() and db.email_taken(email):
+        return "That email is already used by another account."
+    db.set_email(row["id"], email)
     return None
 
 
@@ -58,7 +77,7 @@ def register(username, password, confirm, email=""):
     if err:
         return None, err
     if email and db.email_taken(email):
-        return None, "That email is already used by another account (or leave the email blank)."
+        return None, "That email is already used by another account."
     user = db.create_user(username, hash_password(password), email)
     if user:
         user["recovery_code"] = issue_recovery_code(user["id"])   # shown once, right after registration

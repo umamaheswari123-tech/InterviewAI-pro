@@ -1,6 +1,7 @@
 """Recovery code, resume history/report, bullet coach, spaced revision, readiness, simulation, CSV import,
 analytics, rate limiter, optional AI coach.    python backend/tests/test_features.py"""
 import os
+os.environ["REQUIRE_EMAIL"] = "off"  # this file registers test users without email
 import sys
 import tempfile
 from datetime import datetime, timedelta

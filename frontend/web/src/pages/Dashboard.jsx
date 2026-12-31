@@ -100,6 +100,7 @@ export default function Dashboard({ user, onLogout }) {
       )}
       <Expander title="🔒 My account & data">
       <p className="muted">Signed in as <strong>{user.username}</strong>. Your history is visible only to your account.</p>
+      <EmailForm />
       <form onSubmit={changePw} className="card">
         <h4>🔑 Change my password</h4>
         <label>Current password<input type="password" value={pw.old_password} onChange={(e) => setPw({ ...pw, old_password: e.target.value })} required /></label>
@@ -116,5 +117,27 @@ export default function Dashboard({ user, onLogout }) {
       <div className="row"><button onClick={wipe}>🗑️ Delete my history</button><button className="danger" onClick={deleteAccount}>⚠️ Delete my account</button></div>
       </Expander>
     </section>
+  )
+}
+
+function EmailForm() {
+  const [v, setV] = useState({ email: '', password: '' })
+  const [msg, setMsg] = useState('')
+  const [error, setError] = useState('')
+  const set = (k) => (e) => setV({ ...v, [k]: e.target.value })
+  async function save(e) {
+    e.preventDefault()
+    setMsg(''); setError('')
+    try { await api.changeEmail(v); setMsg('Email saved.'); setV({ email: '', password: '' }) } catch (err) { setError(err.message) }
+  }
+  return (
+    <form className="card" onSubmit={save}>
+      <h3>Add or change email</h3>
+      <label>New email<input type="email" value={v.email} onChange={set('email')} required /></label>
+      <label>Password to confirm<input type="password" value={v.password} onChange={set('password')} autoComplete="current-password" required /></label>
+      {msg ? <p className="muted">{msg}</p> : null}
+      <Alert>{error}</Alert>
+      <button className="primary">Save email</button>
+    </form>
   )
 }

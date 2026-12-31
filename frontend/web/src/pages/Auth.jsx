@@ -1,3 +1,4 @@
+import EmailReset from './EmailReset'
 import { useState } from 'react'
 import { api, setToken } from '../api'
 import { Alert } from '../components/ui'
@@ -64,7 +65,7 @@ export default function Auth({ onLogin }) {
       </div>
       <form onSubmit={submit} className="card">
         <label>{mode === 'login' ? 'Username or email' : 'Username'}<input value={form.username} onChange={set('username')} autoComplete="username" required /></label>
-        {mode === 'register' ? <label>Email (optional, you can leave this blank)<input value={form.email} onChange={set('email')} type="email" placeholder="Not required" /></label> : null}
+        {mode === 'register' ? <label>Email<input value={form.email} onChange={set('email')} type="email" autoComplete="email" required /></label> : null}
         {mode === 'forgot' ? (
           <div>
             <label>Recovery code<input value={reset.code} onChange={(e) => setReset({ ...reset, code: e.target.value })} placeholder="XXXX-XXXX-XXXX" autoComplete="off" required /></label>
@@ -82,6 +83,7 @@ export default function Auth({ onLogin }) {
         {mode === 'login' ? <button type="button" className="link" onClick={() => setMode('forgot')}>Forgot password?</button> : null}
         {mode === 'forgot' ? <button type="button" className="link" onClick={() => setMode('login')}>Back to login</button> : null}
       </form>
+      {mode === 'forgot' ? <EmailReset /> : null}
     </main>
   )
 }

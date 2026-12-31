@@ -1,5 +1,6 @@
 """Phase 1: audit log and paging. Uses a temporary database."""
 import os
+os.environ["REQUIRE_EMAIL"] = "off"  # this file registers test users without email
 import sys
 import tempfile
 

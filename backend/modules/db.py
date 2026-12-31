@@ -235,6 +235,14 @@ assignments = Table(
     Column("due", String(10), nullable=False),
 )
 
+email_codes = Table(
+    "email_codes", metadata,
+    Column("user_id", Integer, primary_key=True, autoincrement=False),
+    Column("code_hash", String(200), nullable=False),
+    Column("expires", String(40), nullable=False),
+    Column("attempts", Integer, nullable=False, default=0),
+)
+
 _SEED_CATEGORIES = [
     ("Python Developer",
      "We are hiring a Python Developer with strong knowledge of Python, Flask or FastAPI, "
@@ -455,6 +463,7 @@ def reset_failed_logins(username):
 
 def set_password_hash(user_id, password_hash):
     with engine.begin() as conn:
+        conn.execute(delete(email_codes).where(email_codes.c.user_id == user_id))
         conn.execute(update(users).where(users.c.id == user_id)
                      .values(password_hash=password_hash, failed_logins=0, locked_until=None,
                              token_version=users.c.token_version + 1))   # signs out every other session
@@ -490,6 +499,7 @@ def delete_user(user_id):
         conn.execute(delete(classes).where(classes.c.owner_id == user_id))
         conn.execute(delete(class_members).where(class_members.c.user_id == user_id))
         conn.execute(delete(consents).where(consents.c.user_id == user_id))
+        conn.execute(delete(email_codes).where(email_codes.c.user_id == user_id))
         conn.execute(delete(ratings).where(ratings.c.rater_id == user_id))
         conn.execute(delete(sessions).where(sessions.c.user_id == user_id))
         conn.execute(delete(aptitude_results).where(aptitude_results.c.user_id == user_id))
@@ -966,3 +976,32 @@ def forget_answer_texts(user_id):
                 for e in evs:
                     e.pop("answer_text", None)
                 conn.execute(update(sessions).where(sessions.c.id == sid).values(evaluations_json=json.dumps(evs)))
+
+
+def set_email(user_id, email):
+    with engine.begin() as conn:
+        conn.execute(delete(email_codes).where(email_codes.c.user_id == user_id))
+        conn.execute(update(users).where(users.c.id == user_id).values(email=email))
+
+
+def save_email_code(user_id, code_hash, expires):
+    with engine.begin() as conn:
+        conn.execute(delete(email_codes).where(email_codes.c.user_id == user_id))
+        conn.execute(insert(email_codes).values(user_id=user_id, code_hash=code_hash, expires=expires, attempts=0))
+
+
+def use_email_code_try(user_id, limit):
+    """Count one attempt and return the pending code, or None if there is none or no attempts are left."""
+    with engine.begin() as conn:
+        counted = conn.execute(update(email_codes)
+                               .where(email_codes.c.user_id == user_id, email_codes.c.attempts < limit)
+                               .values(attempts=email_codes.c.attempts + 1)).rowcount
+        if not counted:
+            return None
+        row = conn.execute(select(email_codes).where(email_codes.c.user_id == user_id)).first()
+        return dict(row._mapping) if row else None
+
+
+def delete_email_code(user_id):
+    with engine.begin() as conn:
+        return conn.execute(delete(email_codes).where(email_codes.c.user_id == user_id)).rowcount == 1
