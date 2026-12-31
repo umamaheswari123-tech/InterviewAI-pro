@@ -74,6 +74,20 @@ const draftKey = (id) => `iai_code_${id}`
 const loadDraft = (p) => { try { return localStorage.getItem(draftKey(p.id)) || p.starter } catch { return p.starter } }
 const saveDraft = (id, text) => { try { localStorage.setItem(draftKey(id), text) } catch { /* storage blocked */ } }
 
+// Tab inserts 4 spaces and Enter keeps the indentation (one level more after ":"). Shift+Tab still moves focus.
+export function editorKey(e, change) {
+  const el = e.target
+  let text
+  if (e.key === 'Tab' && !e.shiftKey) text = '    '
+  else if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent?.isComposing) {
+    const line = el.value.slice(0, el.selectionStart).split('\n').pop()
+    text = '\n' + line.match(/^ */)[0] + (line.trimEnd().endsWith(':') ? '    ' : '')
+  } else return
+  e.preventDefault()
+  el.setRangeText(text, el.selectionStart, el.selectionEnd, 'end')
+  change(el.value)
+}
+
 export function Coding() {
   const [problems, setProblems] = useState([])
   const [pid, setPid] = useState('')
@@ -117,8 +131,9 @@ export function Coding() {
       <label>Choose a problem<select value={pid} onChange={choose} aria-label="Choose a problem">
         {problems.map((p) => <option key={p.id} value={p.id}>{p.id} · {p.title} ({p.difficulty})</option>)}</select></label>
       {problem ? <p><strong>{problem.title}</strong> — {problem.statement}</p> : null}
-      <textarea className="code" rows={12} value={code} onChange={(e) => { setCode(e.target.value); saveDraft(pid, e.target.value) }} aria-label="Your solution" spellCheck={false} />
+      <textarea className="code" rows={12} value={code} onChange={(e) => { setCode(e.target.value); saveDraft(pid, e.target.value) }} onKeyDown={(e) => editorKey(e, (v) => { setCode(v); saveDraft(pid, v) })} aria-label="Your solution" spellCheck={false} />
       <div className="row">
+        <button disabled={!problem} onClick={() => { if (window.confirm('Replace your code with the starter code?')) { setCode(problem.starter); saveDraft(pid, problem.starter); setOutcome(null) } }}>Reset code</button>
         <button disabled={busy || !problem} onClick={() => run(false)}>▶️ Run tests</button>
         <button className="primary" disabled={busy || !problem} onClick={() => run(true)}>✅ Submit &amp; save score</button>
       </div>

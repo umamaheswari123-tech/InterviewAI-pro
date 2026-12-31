@@ -84,3 +84,6 @@ mark.hit { background:#c8e6c9; } mark.miss { background:#ffcdd2; }
 tr.inactive td { background:#fff8e1; }
 
 @media (prefers-color-scheme: dark){.hint,.timer{background:#1c2a3a;border-color:#2f4a66;color:#e6e8eb}.timer.low{background:#3a1d1d;border-color:#ff7b72;color:#ffb4ae}.code,pre.extracted{background:#11161c;border-color:#2d333b;color:#e6e8eb}.mobilebar,.sidebar.open{background:#1a2028}.pal.ans{background:#1e3a27}.pal.cur{background:var(--brand)}mark.hit{background:#1e5b32;color:#fff}mark.miss{background:#6b2a2a;color:#fff}tr.inactive td{background:#3a3216}}
+
+/* The code editor must not pick up the centred recovery-code look of .code */
+textarea.code { text-align:left; font-size:.95rem; letter-spacing:normal; user-select:text; tab-size:4; white-space:pre; }

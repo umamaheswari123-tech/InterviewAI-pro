@@ -383,6 +383,20 @@ describe('class CSV', () => {
   })
 })
 
+describe('code editor keys', () => {
+  it('indents after a colon and on Tab', async () => {
+    const { editorKey } = await import('../src/pages/Practice')
+    const el = document.createElement('textarea')
+    el.value = 'def f(s):'
+    el.setSelectionRange(9, 9)
+    let out
+    editorKey({ key: 'Enter', target: el, preventDefault() {} }, (v) => { out = v })
+    expect(out).toBe('def f(s):\n    ')
+    editorKey({ key: 'Tab', target: el, preventDefault() {} }, (v) => { out = v })
+    expect(out).toBe('def f(s):\n        ')
+  })
+})
+
 describe('helpers', () => {
   it('encodeWav writes a valid 16 kHz mono 16-bit PCM header and clamps samples', async () => {
     const blob = encodeWav(new Float32Array([0, 0.5, -0.5, 2, -2]), 16000)
