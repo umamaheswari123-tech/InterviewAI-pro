@@ -31,7 +31,8 @@ def enabled():
 # "auth" is per client address and generous because a whole college can share one address; password guessing is
 # stopped per ACCOUNT instead ("user": login attempts, "reset": recovery-code attempts).
 LIMITERS = {"auth": RateLimiter(120, 60), "frame": RateLimiter(120, 60), "default": RateLimiter(900, 60),
-            "user": RateLimiter(10, 60), "reset": RateLimiter(8, 900)}
+            "user": RateLimiter(10, 60), "reset": RateLimiter(8, 900),
+            "heavy": RateLimiter(120, 60)}   # builds documents or reads files: costly on a small server
 
 
 def client_address(headers, peer):
@@ -49,4 +50,6 @@ def bucket_for(path, method):
         return "auth"
     if path.startswith("/api/proctor/frame"):
         return "frame"
+    if path.startswith(("/api/resume", "/api/report")) or path.endswith(".pdf"):
+        return "heavy"
     return "default" if path.startswith("/api/") else None

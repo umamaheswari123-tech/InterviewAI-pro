@@ -244,10 +244,11 @@ describe('aptitude and coding', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent("Import of 'os' is not allowed")
   })
 
-  it('coding page explains when code execution is disabled', async () => {
-    await loginAs(USER, { 'GET /api/capabilities': () => ({ camera_check: true, voice_transcription: false, code_execution: false }), 'GET /api/coding/problems': () => [] })
+  it('coding: with server execution off, says it runs in the browser and keeps the editor', async () => {
+    await loginAs(USER, { 'GET /api/capabilities': () => ({ camera_check: true, voice_transcription: false, code_execution: false }), 'GET /api/coding/problems': () => [{ id: 'C01', title: 'Reverse a string', difficulty: 'easy', statement: 'x', starter: 'def reverse_string(s):\n    pass\n', total: 4, harness: '' }] })
     await userEvent.click(nav(/Coding Round/))
-    expect(await screen.findByText(/Code execution is disabled/)).toBeInTheDocument()
+    expect(await screen.findByText(/runs inside your browser/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Run tests/ })).toBeEnabled()
   })
 })
 
@@ -371,6 +372,14 @@ describe('voice, resume builder and study plan', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Finish' }))
     expect(await screen.findByText('Score: 50%')).toBeInTheDocument()
     expect(sent.answers).toEqual([{ id: 'q1', answer: 'immutable safe key' }])
+  })
+})
+
+describe('class CSV', () => {
+  it('escapes quotes and formula-like text', async () => {
+    const { progressCsv } = await import('../src/pages/Classes')
+    const csv = progressCsv({ assignments: [{ title: '=1+1' }], students: [{ username: 'a"b', scores: [null] }] })
+    expect(csv).toBe(`"Student","'=1+1"\r\n"a""b",""`)
   })
 })
 

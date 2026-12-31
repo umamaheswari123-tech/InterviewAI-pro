@@ -1,3 +1,4 @@
+import { runInBrowser } from '../pyRunner'
 import { useEffect, useState } from 'react'
 import { api } from '../api'
 import { Alert, Expander, Metric } from '../components/ui'
@@ -68,6 +69,11 @@ export function Aptitude() {
   )
 }
 
+// Unfinished code is kept in this browser, one draft per problem, so a refresh does not lose it.
+const draftKey = (id) => `iai_code_${id}`
+const loadDraft = (p) => { try { return localStorage.getItem(draftKey(p.id)) || p.starter } catch { return p.starter } }
+const saveDraft = (id, text) => { try { localStorage.setItem(draftKey(id), text) } catch { /* storage blocked */ } }
+
 export function Coding() {
   const [problems, setProblems] = useState([])
   const [pid, setPid] = useState('')
@@ -75,34 +81,49 @@ export function Coding() {
   const [outcome, setOutcome] = useState(null)
   const [enabled, setEnabled] = useState(true)
   const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [note, setNote] = useState('')
 
   useEffect(() => {
     api.capabilities().then((c) => setEnabled(c.code_execution)).catch(() => {})
-    api.codingProblems().then((p) => { setProblems(p); if (p[0]) { setPid(p[0].id); setCode(p[0].starter) } }).catch((e) => setError(e.message))
+    api.codingProblems().then((p) => { setProblems(p); if (p[0]) { setPid(p[0].id); setCode(loadDraft(p[0])) } }).catch((e) => setError(e.message))
   }, [])
 
   const problem = problems.find((p) => p.id === pid)
   function choose(e) {
     const p = problems.find((x) => x.id === e.target.value)
-    setPid(p.id); setCode(p.starter); setOutcome(null)
+    setPid(p.id); setCode(loadDraft(p)); setOutcome(null); setNote('')
   }
   async function run(save) {
-    setError('')
-    try { setOutcome(await api.submitCode({ problem_id: pid, code, save })) } catch (e) { setError(e.message) }
+    setError(''); setNote(''); setOutcome(null); setBusy(true)
+    try {
+      if (problem.harness) {
+        const result = await runInBrowser(problem, code)
+        setOutcome(result)
+        if (save && result.ok) { await api.saveCodeResult({ problem_id: pid, passed: result.passed }); setNote('Score saved.') }
+      } else {
+        const result = await api.submitCode({ problem_id: pid, code, save })
+        setOutcome(result)
+        if (save && result.ok) setNote('Score saved.')
+      }
+    } catch (e) { setError(e.message) }
+    setBusy(false)
   }
 
-  if (!enabled) return <section><h2>💻 Coding Round</h2><Alert kind="warn">Code execution is disabled on this server (CODE_EXEC=off). Run the app locally to use the coding round.</Alert></section>
   return (
     <section>
       <h2>💻 Coding Round</h2>
+      {!enabled ? <p className="muted small">Your Python runs inside your browser. The first run downloads Python and can take a while.</p> : null}
       <label>Choose a problem<select value={pid} onChange={choose} aria-label="Choose a problem">
         {problems.map((p) => <option key={p.id} value={p.id}>{p.id} · {p.title} ({p.difficulty})</option>)}</select></label>
       {problem ? <p><strong>{problem.title}</strong> — {problem.statement}</p> : null}
-      <textarea className="code" rows={12} value={code} onChange={(e) => setCode(e.target.value)} aria-label="Your solution" spellCheck={false} />
+      <textarea className="code" rows={12} value={code} onChange={(e) => { setCode(e.target.value); saveDraft(pid, e.target.value) }} aria-label="Your solution" spellCheck={false} />
       <div className="row">
-        <button onClick={() => run(false)}>▶️ Run tests</button>
-        <button className="primary" onClick={() => run(true)}>✅ Submit &amp; save score</button>
+        <button disabled={busy || !problem} onClick={() => run(false)}>▶️ Run tests</button>
+        <button className="primary" disabled={busy || !problem} onClick={() => run(true)}>✅ Submit &amp; save score</button>
       </div>
+      {busy ? <p className="muted">Running tests…</p> : null}
+      {note ? <Alert kind="success">{note}</Alert> : null}
       <Alert>{error}</Alert>
       {outcome && !outcome.ok ? <Alert>{outcome.error}</Alert> : null}
       {outcome && outcome.ok ? (

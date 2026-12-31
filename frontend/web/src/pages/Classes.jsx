@@ -2,6 +2,21 @@ import { useEffect, useState } from 'react'
 import { api } from '../api'
 import { Alert } from '../components/ui'
 
+// Cells starting with = + - @ are prefixed so a spreadsheet never runs them as formulas.
+const cell = (v) => `"${String(v ?? '').replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""')}"`
+
+export function progressCsv(p) {
+  const rows = [['Student', ...p.assignments.map((t) => t.title)], ...p.students.map((s) => [s.username, ...s.scores])]
+  return rows.map((r) => r.map(cell).join(',')).join('\r\n')
+}
+
+function saveCsv(p, name) {
+  const url = URL.createObjectURL(new Blob(['\ufeff', progressCsv(p)], { type: 'text/csv' }))
+  const a = document.createElement('a')
+  a.href = url; a.download = `${name.replace(/[^\w-]+/g, '_')}.csv`; a.click()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
 export default function Classes({ staff }) {
   const [data, setData] = useState({ owned: [], joined: [] })
   const [roles, setRoles] = useState([])
@@ -59,6 +74,7 @@ export default function Classes({ staff }) {
                     <label>Due date<input type="date" value={task.due} onChange={(e) => setTask({ ...task, due: e.target.value })} required /></label>
                     <button className="primary">Assign</button>
                   </form>
+                  <button onClick={() => saveCsv(progress, c.name)}>Download CSV</button>
                   <div style={{ overflowX: 'auto' }}>
                     <table><thead><tr><th>Student</th>{progress.assignments.map((t) => <th key={t.id}>{t.title}</th>)}</tr></thead>
                       <tbody>{progress.students.map((s) => <tr key={s.id}><td>{s.username}</td>{s.scores.map((v, i) => <td key={i}>{v == null ? '—' : `${v}%`}</td>)}</tr>)}</tbody></table>

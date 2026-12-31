@@ -101,6 +101,9 @@ async def rate_limit(request: Request, call_next):
     return await call_next(request)
 
 
+# The Python worker may load Pyodide from jsDelivr and nothing else (student code cannot call this API).
+_WORKER_CSP = ("default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval' 'unsafe-eval'; "
+               "connect-src https://cdn.jsdelivr.net")
 _CSP = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; "
         "media-src 'self' blob:; connect-src 'self'; font-src 'self' data:; object-src 'none'; base-uri 'self'; "
         "frame-ancestors 'none'; form-action 'self'")
@@ -114,7 +117,7 @@ async def security_headers(request: Request, call_next):
     resp.headers.setdefault("Referrer-Policy", "same-origin")
     resp.headers.setdefault("Permissions-Policy", "camera=(self), microphone=(self), geolocation=()")
     if not request.url.path.startswith(("/docs", "/redoc", "/openapi")):          # the API docs page loads a CDN script
-        resp.headers.setdefault("Content-Security-Policy", _CSP)
+        resp.headers.setdefault("Content-Security-Policy", _WORKER_CSP if request.url.path == "/py-worker.js" else _CSP)
     if request.headers.get("x-forwarded-proto") == "https" or request.url.scheme == "https":
         resp.headers.setdefault("Strict-Transport-Security", "max-age=15552000")
     return resp
@@ -168,10 +171,11 @@ def faculty_user(user=Depends(current_user)):
     return user
 
 
-from api import classroom, extras, tools3  # noqa: E402  (needs current_user / admin_user from above)
+from api import bodylimit, classroom, extras, tools3  # noqa: E402  (needs current_user / admin_user from above)
 extras.register(app, current_user, admin_user, faculty_user)
 classroom.register(app, current_user, faculty_user)
 tools3.register(app, current_user, faculty_user)
+app.add_middleware(bodylimit.BodyLimit)
 
 
 async def read_upload(file: UploadFile):
@@ -291,6 +295,11 @@ class CodeSubmitIn(BaseModel):
     problem_id: str
     code: str
     save: bool = False
+
+
+class CodeResultIn(BaseModel):
+    problem_id: str = Field(max_length=20)
+    passed: int = Field(ge=0, le=100)
 
 
 class QuestionIn(BaseModel):
@@ -533,8 +542,28 @@ def aptitude_submit(body: AptitudeSubmitIn, user=Depends(current_user)):
 # ------------------------------------------------------------------ coding
 @app.get("/api/coding/problems")
 def coding_problems(user=Depends(current_user)):
-    return [{k: p[k] for k in ("id", "title", "difficulty", "statement", "starter", "function")}
-            for p in coding.get_problems()]
+    keys = ("id", "title", "difficulty", "statement", "starter", "function")
+    out = [{k: p[k] for k in keys} for p in coding.get_problems()]
+    if not coding.execution_enabled():          # the browser runs the tests, so it needs them
+        for item, p in zip(out, coding.get_problems()):
+            item.update(total=len(p["tests"]), harness=coding.harness(p))
+    return out
+
+
+@app.post("/api/coding/result")
+def coding_browser_result(body: CodeResultIn, user=Depends(current_user)):
+    """Save a score computed in the student's browser. It is self-reported: practice only."""
+    problem = coding.get_problem(body.problem_id)
+    if not problem:
+        raise HTTPException(404, "Unknown problem.")
+    if coding.execution_enabled():
+        raise HTTPException(400, "This server runs the tests itself. Use submit.")
+    total = len(problem["tests"])
+    if body.passed > total:
+        raise HTTPException(400, "Invalid score.")
+    db.add_aptitude_result(user["id"], "coding", body.passed, total,
+                           [{"problem": problem["id"], "title": problem["title"], "run_in": "browser"}])
+    return {"ok": True}
 
 
 @app.post("/api/coding/submit")

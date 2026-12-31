@@ -167,6 +167,12 @@ def _limit_resources():  # POSIX only
         pass
 
 
+def harness(problem):
+    """The test runner appended to a solution (used on the server and in the browser)."""
+    return _HARNESS.format(tests_json=json.dumps(problem["tests"]), func=problem["function"],
+                           sort_result=bool(problem.get("sort_result")))
+
+
 def run_submission(problem, code):
     """Run user code against the problem's tests.
     Returns {"ok": bool, "error": str|None, "passed": int, "total": int, "percent": float, "cases": [...]}"""
@@ -179,10 +185,7 @@ def run_submission(problem, code):
     if err:
         return fail(err)
 
-    script = code + "\n" + _HARNESS.format(
-        tests_json=json.dumps(problem["tests"]), func=problem["function"],
-        sort_result=bool(problem.get("sort_result")),
-    )
+    script = code + "\n" + harness(problem)
     with tempfile.TemporaryDirectory() as tmp:
         path = os.path.join(tmp, "submission.py")
         with open(path, "w", encoding="utf-8") as f:

@@ -411,3 +411,10 @@ interfaces only call `modules/services.py` and friends, so a fix in the scoring 
 - **Voice follow-up:** after an answer, one follow-up asks about a missed idea. Both replies are scored together for that question.
 - **Question suggestions:** faculty send questions from the Classes page; an admin activates them in Admin Panel -> Questions.
 - **Review consent:** unticking it deletes the stored answer text and its ratings.
+
+## Coding Round on a public server
+With `CODE_EXEC=off` (Render), Python runs in the student's browser with Pyodide 0.29.4, loaded from cdn.jsdelivr.net. The server never executes submitted code, and no API key is needed. Scores saved this way are computed in the browser and can be faked by a determined user, so treat them as practice scores. With server execution on (local runs), behaviour is unchanged.
+
+## Safety limits
+- Requests over 8 MB are refused. Document-building and file-reading routes allow 120 requests a minute per address.
+- Render and Docker install the versions in `requirements-lock.txt`, so a new library release cannot change a deploy by surprise.

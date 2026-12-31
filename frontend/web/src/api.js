@@ -93,6 +93,7 @@ export const api = {
   aptitudeQuestions: (category, n) => request(`/api/aptitude/questions?category=${category}&n=${n}`),
   submitAptitude: (b) => request('/api/aptitude/submit', { method: 'POST', json: b }),
   codingProblems: () => request('/api/coding/problems'),
+  saveCodeResult: (b) => request('/api/coding/result', { method: 'POST', json: b }),
   submitCode: (b) => request('/api/coding/submit', { method: 'POST', json: b }),
   dashboard: () => request('/api/dashboard'),
   classes: () => request('/api/classes'),
