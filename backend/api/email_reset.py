@@ -1,4 +1,5 @@
 """Forgot password by email: a short-lived, single-use code."""
+
 import secrets
 from datetime import datetime, timedelta, timezone
 
@@ -31,9 +32,12 @@ def _send_code(identifier):
     code = "".join(secrets.choice(auth._CODE_CHARS) for _ in range(8))
     expires = (datetime.now(timezone.utc) + timedelta(minutes=MINUTES)).isoformat()
     db.save_email_code(row["id"], auth.hash_password(code), expires)
-    mailer.send(row["email"], "Your password reset code",
-                f"Username: {row['username']}\nReset code: {code}\n\nIt works once, for {MINUTES} minutes. "
-                "If you did not ask for it, ignore this email.")
+    mailer.send(
+        row["email"],
+        "Your password reset code",
+        f"Username: {row['username']}\nReset code: {code}\n\nIt works once, for {MINUTES} minutes. "
+        "If you did not ask for it, ignore this email.",
+    )
 
 
 def register(app):
@@ -56,12 +60,19 @@ def register(app):
             raise HTTPException(400, "New password must be at least 8 characters with letters and numbers.")
         row = db.find_user_for_login(body.identifier.strip())
         saved = db.use_email_code_try(row["id"], TRIES) if row else None
-        if (not saved or saved["expires"] < datetime.now(timezone.utc).isoformat()
-                or not auth.verify_password(body.code.strip().upper(), saved["code_hash"])
-                or not db.delete_email_code(row["id"])):          # only one request can use a code
+        if (
+            not saved
+            or saved["expires"] < datetime.now(timezone.utc).isoformat()
+            or not auth.verify_password(body.code.strip().upper(), saved["code_hash"])
+            or not db.delete_email_code(row["id"])
+        ):  # only one request can use a code
             raise HTTPException(400, BAD)
         db.set_password_hash(row["id"], auth.hash_password(password))
         db.add_audit(row["username"], "account.password_reset_by_email", row["username"])
-        tasks.add_task(mailer.send, row["email"], "Your password was changed",
-                       "Your InterviewAI Pro password was just reset. If this was not you, contact your admin.")
+        tasks.add_task(
+            mailer.send,
+            row["email"],
+            "Your password was changed",
+            "Your InterviewAI Pro password was just reset. If this was not you, contact your admin.",
+        )
         return {"ok": True}

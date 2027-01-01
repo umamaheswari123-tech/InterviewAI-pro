@@ -1,5 +1,7 @@
 """Phase 1: audit log and paging. Uses a temporary database."""
+
 import os
+
 os.environ["REQUIRE_EMAIL"] = "off"  # this file registers test users without email
 import sys
 import tempfile
@@ -55,8 +57,13 @@ def main():
         ok(c.get("/api/admin/users?page=abc", headers=head).status_code == 422, "non-number page")
         ok(c.get("/api/admin/audit", headers=student_head).status_code == 403, "students cannot read the audit log")
 
-        q = {"role": "QA Tester", "question": "What is a test case?", "model_answer": "Inputs and expected results.",
-             "type": "technical", "keywords": ["inputs"]}
+        q = {
+            "role": "QA Tester",
+            "question": "What is a test case?",
+            "model_answer": "Inputs and expected results.",
+            "type": "technical",
+            "keywords": ["inputs"],
+        }
         ok(c.post("/api/admin/questions", json=q, headers=head).status_code == 200, "add question")
         qp = c.get("/api/admin/questions?page=1", headers=head).json()
         ok(qp["items"][0]["keywords"] == ["inputs"], "paged questions keep keywords")
@@ -65,16 +72,20 @@ def main():
         c.put(f"/api/admin/users/{sid}/password", headers=head)
         c.delete(f"/api/admin/users/{sid}", headers=head)
         log = c.get("/api/admin/audit", headers=head).json()["items"]
-        ok([e["action"] for e in log] == ["user.delete", "user.password_reset", "user.role_change", "question.add"],
-           "actions recorded, newest first")
+        ok(
+            [e["action"] for e in log] == ["user.delete", "user.password_reset", "user.role_change", "question.add"],
+            "actions recorded, newest first",
+        )
         ok(log[0]["target"] == "student1" and log[0]["actor"] == "boss", "who did what to whom")
         ok("Goodpass" not in str(log), "no passwords in the log")
 
         db.add_audit("x" * 500, "y" * 500, "z" * 500)
         ok(len(db.page_audit(1)["items"][0]["actor"]) == 40, "long values are cut")
         db.audit_log.drop(db.engine)
-        ok(c.post("/api/admin/categories", json={"name": "Temp", "jd_text": "python"}, headers=head).status_code == 200,
-           "a broken audit table does not break the action")
+        ok(
+            c.post("/api/admin/categories", json={"name": "Temp", "jd_text": "python"}, headers=head).status_code == 200,
+            "a broken audit table does not break the action",
+        )
 
     done("phase 1")
 

@@ -14,6 +14,7 @@ import io
 try:
     import speech_recognition as sr
     import pocketsphinx  # noqa: F401  (checks the engine is installed)
+
     VOICE_AVAILABLE = True
 except Exception:
     sr = None

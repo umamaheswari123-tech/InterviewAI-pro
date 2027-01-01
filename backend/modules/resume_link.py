@@ -75,7 +75,7 @@ def rank_questions(pool, weights, n, rng=None, level=None):
     pool = list(pool)
     rng.shuffle(pool)  # random tie-breaking
     order = _DIFFICULTY_ORDER.get(level or "", {})
-    pref = lambda q: order.get(q.get("difficulty", "medium"), 1)       # noqa: E731
+    pref = lambda q: order.get(q.get("difficulty", "medium"), 1)  # noqa: E731
     scored = [(question_hits(q, weights), q) for q in pool]
     targeted = sorted([x for x in scored if x[0][0] > 0], key=lambda x: (-x[0][0], pref(x[1])))
     others = sorted([x for x in scored if x[0][0] == 0], key=lambda x: pref(x[1]))

@@ -46,14 +46,23 @@ def grade(questions, chosen):
         c = by_cat.setdefault(q["category"], {"score": 0, "total": 0})
         c["total"] += 1
         c["score"] += int(correct)
-        details.append({
-            "id": q["id"], "category": q["category"], "question": q["question"],
-            "options": q["options"], "your_answer": pick, "correct_answer": q["answer_index"],
-            "correct": correct, "explanation": q["explanation"],
-        })
+        details.append(
+            {
+                "id": q["id"],
+                "category": q["category"],
+                "question": q["question"],
+                "options": q["options"],
+                "your_answer": pick,
+                "correct_answer": q["answer_index"],
+                "correct": correct,
+                "explanation": q["explanation"],
+            }
+        )
     total = len(questions)
     return {
-        "score": score, "total": total,
+        "score": score,
+        "total": total,
         "percent": round(100 * score / total, 1) if total else 0.0,
-        "by_category": by_cat, "details": details,
+        "by_category": by_cat,
+        "details": details,
     }

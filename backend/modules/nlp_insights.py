@@ -7,35 +7,147 @@ Everything is rule based and offline (small word lists + overlap between the ans
 result can be explained in a viva. These are practice hints, not a psychological test: the word lists are short
 and sarcasm or negation tricks can fool them.
 """
+
 import re
 
 import numpy as np
 
 POSITIVE = {
-    "improved", "improve", "success", "successful", "successfully", "achieved", "achievement", "learned", "learn",
-    "enjoy", "enjoyed", "excited", "passionate", "confident", "strong", "best", "better", "great", "good",
-    "helped", "solved", "built", "delivered", "completed", "collaborated", "opportunity", "growth", "efficient",
-    "effective", "reliable", "clear", "proud", "motivated", "happy", "positive", "easy", "useful", "benefit",
+    "improved",
+    "improve",
+    "success",
+    "successful",
+    "successfully",
+    "achieved",
+    "achievement",
+    "learned",
+    "learn",
+    "enjoy",
+    "enjoyed",
+    "excited",
+    "passionate",
+    "confident",
+    "strong",
+    "best",
+    "better",
+    "great",
+    "good",
+    "helped",
+    "solved",
+    "built",
+    "delivered",
+    "completed",
+    "collaborated",
+    "opportunity",
+    "growth",
+    "efficient",
+    "effective",
+    "reliable",
+    "clear",
+    "proud",
+    "motivated",
+    "happy",
+    "positive",
+    "easy",
+    "useful",
+    "benefit",
 }
 NEGATIVE = {
-    "fail", "failed", "failure", "problem", "difficult", "hard", "struggled", "confused", "worried", "nervous",
-    "afraid", "bad", "worst", "weak", "boring", "hate", "stress", "stressed", "panic", "mistake", "wrong",
-    "unable", "cannot", "can't", "never", "impossible", "late", "slow", "poor", "lazy", "angry",
+    "fail",
+    "failed",
+    "failure",
+    "problem",
+    "difficult",
+    "hard",
+    "struggled",
+    "confused",
+    "worried",
+    "nervous",
+    "afraid",
+    "bad",
+    "worst",
+    "weak",
+    "boring",
+    "hate",
+    "stress",
+    "stressed",
+    "panic",
+    "mistake",
+    "wrong",
+    "unable",
+    "cannot",
+    "can't",
+    "never",
+    "impossible",
+    "late",
+    "slow",
+    "poor",
+    "lazy",
+    "angry",
 }
 NEGATORS = {"not", "no", "never", "n't", "without"}
 INTENSE_NEGATIVE = {"hate", "worst", "panic", "afraid", "angry", "impossible"}
 FILLERS = ["um", "umm", "uh", "uhh", "erm", "like", "you know", "i mean", "basically", "actually", "literally", "sort of", "kind of"]
 CONNECTORS = {
-    "because", "therefore", "however", "so", "then", "first", "second", "finally", "also", "for example",
-    "for instance", "as a result", "in addition", "although", "while", "since", "which", "thus", "hence", "next",
+    "because",
+    "therefore",
+    "however",
+    "so",
+    "then",
+    "first",
+    "second",
+    "finally",
+    "also",
+    "for example",
+    "for instance",
+    "as a result",
+    "in addition",
+    "although",
+    "while",
+    "since",
+    "which",
+    "thus",
+    "hence",
+    "next",
 }
 STAR_CUES = {
     "situation": ["situation", "when i", "during", "once", "at that time", "our team", "in my project", "in my internship", "in college"],
     "task": ["task", "responsible", "my role", "my goal", "objective", "needed to", "had to", "my job", "i was asked"],
-    "action": ["i decided", "i built", "i implemented", "i created", "i organized", "i organised", "i started", "i took", "i suggested",
-               "i planned", "i worked", "i used", "i listened", "i divided", "i wrote", "i tested", "i took action"],
-    "result": ["result", "as a result", "outcome", "finally", "achieved", "improved", "reduced", "increased", "delivered", "completed",
-               "successful", "we won", "learned", "on time"],
+    "action": [
+        "i decided",
+        "i built",
+        "i implemented",
+        "i created",
+        "i organized",
+        "i organised",
+        "i started",
+        "i took",
+        "i suggested",
+        "i planned",
+        "i worked",
+        "i used",
+        "i listened",
+        "i divided",
+        "i wrote",
+        "i tested",
+        "i took action",
+    ],
+    "result": [
+        "result",
+        "as a result",
+        "outcome",
+        "finally",
+        "achieved",
+        "improved",
+        "reduced",
+        "increased",
+        "delivered",
+        "completed",
+        "successful",
+        "we won",
+        "learned",
+        "on time",
+    ],
 }
 EI_CUES = {
     "self_awareness": ["i learned", "mistake", "realized", "realised", "i improved", "feedback", "reflect", "my weakness", "i understood"],
@@ -85,9 +197,10 @@ def coherence(text):
     sentences = _sentences(text)
     n_words = len(_words(text))
     if len(sentences) < 2:
-        return {"score": 50.0 if n_words >= 8 else 0.0, "label": "too short to judge",
-                "sentences": len(sentences), "connectors": 0}
-    stop = set("a an the and or of to in on for with is are was were be been it this that as at by from i we you they he she my our your their".split())
+        return {"score": 50.0 if n_words >= 8 else 0.0, "label": "too short to judge", "sentences": len(sentences), "connectors": 0}
+    stop = set(
+        "a an the and or of to in on for with is are was were be been it this that as at by from i we you they he she my our your their".split()
+    )
     sets = [{w for w in _words(s) if w not in stop and len(w) > 2} for s in sentences]
     overlaps = []
     for a, b in zip(sets, sets[1:]):

@@ -11,7 +11,11 @@ export function mockFetch(routes) {
     const handler = routes[key]
     if (!handler) return new Response(JSON.stringify({ detail: `no mock for ${key}` }), { status: 404 })
     let body
-    try { body = opts.body && typeof opts.body === 'string' ? JSON.parse(opts.body) : opts.body } catch { body = opts.body }
+    try {
+      body = opts.body && typeof opts.body === 'string' ? JSON.parse(opts.body) : opts.body
+    } catch {
+      body = opts.body
+    }
     const out = await handler(body, opts)
     const [status, data] = Array.isArray(out) && typeof out[0] === 'number' ? out : [200, out]
     return new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json' } })

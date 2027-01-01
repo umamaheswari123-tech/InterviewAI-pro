@@ -10,7 +10,11 @@ self.onmessage = async (e) => {
     }
     const py = await ready
     let out = ''
-    py.setStdout({ batched: (s) => { if (out.length < 200000) out += s + '\n' } })
+    py.setStdout({
+      batched: (s) => {
+        if (out.length < 200000) out += s + '\n'
+      },
+    })
     self.postMessage({ type: 'started' })
     const scope = py.toPy({ __name__: '__main__' })
     try {
@@ -20,7 +24,9 @@ self.onmessage = async (e) => {
     }
     self.postMessage({ type: 'done', out })
   } catch (err) {
-    const lines = String((err && err.message) || err).trim().split('\n')
+    const lines = String((err && err.message) || err)
+      .trim()
+      .split('\n')
     self.postMessage({ type: 'error', error: lines[lines.length - 1] })
   }
 }

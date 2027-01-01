@@ -13,18 +13,29 @@ export function runInBrowser(problem, code) {
   if (code.length > 5000) return Promise.resolve(fail('Code is too long (max 5000 characters).'))
   return new Promise((resolve) => {
     let timer
-    const finish = (result, kill) => { clearTimeout(timer); if (kill) stop(); resolve(result) }
+    const finish = (result, kill) => {
+      clearTimeout(timer)
+      if (kill) stop()
+      resolve(result)
+    }
     try {
       worker = worker || new Worker('/py-worker.js')
     } catch {
       return resolve(fail('This browser cannot run Python. Use a recent Chrome, Edge or Firefox.'))
     }
-    timer = setTimeout(() => finish(fail('Python could not be loaded. Check your internet connection and try again.'), true), LIMITS.load)
-    worker.onerror = () => finish(fail('Python could not be loaded. Check your internet connection and try again.'), true)
+    timer = setTimeout(
+      () => finish(fail('Python could not be loaded. Check your internet connection and try again.'), true),
+      LIMITS.load,
+    )
+    worker.onerror = () =>
+      finish(fail('Python could not be loaded. Check your internet connection and try again.'), true)
     worker.onmessage = ({ data }) => {
       if (data.type === 'started') {
         clearTimeout(timer)
-        timer = setTimeout(() => finish(fail('Time limit exceeded (5s). Check for an infinite loop or very slow logic.'), true), LIMITS.run)
+        timer = setTimeout(
+          () => finish(fail('Time limit exceeded (5s). Check for an infinite loop or very slow logic.'), true),
+          LIMITS.run,
+        )
       } else if (data.type === 'error') {
         finish(fail('Error: ' + data.error), !data.error.includes('Error'))
       } else {

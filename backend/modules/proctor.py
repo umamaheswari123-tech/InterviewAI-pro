@@ -26,6 +26,7 @@ BUNDLED_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__fil
 try:
     import cv2
     import numpy as np
+
     PROCTOR_AVAILABLE = hasattr(cv2, "CascadeClassifier")
 except Exception:  # OpenCV not installed, or installed in a broken state
     cv2 = None
@@ -58,8 +59,8 @@ def _get_cascade():
 
 
 MAX_IMAGE_BYTES = 6 * 1024 * 1024
-MAX_PIXELS = 12_000_000        # about 4000 x 3000; anything bigger is refused before decoding
-WORK_WIDTH = 640               # frames are shrunk to this width before face detection (faster, less memory)
+MAX_PIXELS = 12_000_000  # about 4000 x 3000; anything bigger is refused before decoding
+WORK_WIDTH = 640  # frames are shrunk to this width before face detection (faster, less memory)
 
 
 def _decode(image_bytes):
@@ -70,7 +71,8 @@ def _decode(image_bytes):
         raise ValueError("The image is too large.")
     try:
         from PIL import Image
-        with Image.open(io.BytesIO(image_bytes)) as im:      # reads only the header
+
+        with Image.open(io.BytesIO(image_bytes)) as im:  # reads only the header
             width, height = im.size
         if width * height > MAX_PIXELS:
             raise ValueError("The image resolution is too large.")
@@ -116,19 +118,25 @@ def run_presence_check(image_bytes):
     gray = cv2.equalizeHist(cv2.cvtColor(img, cv2.COLOR_BGR2GRAY))
     h, w = gray.shape
     min_side = max(40, int(min(h, w) * 0.12))
-    found = _get_cascade().detectMultiScale(
-        gray, scaleFactor=1.1, minNeighbors=6, minSize=(min_side, min_side))
+    found = _get_cascade().detectMultiScale(gray, scaleFactor=1.1, minNeighbors=6, minSize=(min_side, min_side))
     faces = _merge_overlaps([tuple(int(v) for v in f) for f in found])
     n = len(faces)
 
     if n == 1:
-        return {"face_count": 1, "status": "face_detected", "severity": "ok",
-                "message": "1 face detected — you are clearly in frame."}
+        return {"face_count": 1, "status": "face_detected", "severity": "ok", "message": "1 face detected — you are clearly in frame."}
     if n == 0:
-        return {"face_count": 0, "status": "no_face", "severity": "warning",
-                "message": "No face detected. Make sure you are visible, well lit and facing the camera."}
-    return {"face_count": n, "status": "multiple_faces", "severity": "error",
-            "message": f"{n} faces detected. Only the candidate should be in frame during an interview."}
+        return {
+            "face_count": 0,
+            "status": "no_face",
+            "severity": "warning",
+            "message": "No face detected. Make sure you are visible, well lit and facing the camera.",
+        }
+    return {
+        "face_count": n,
+        "status": "multiple_faces",
+        "severity": "error",
+        "message": f"{n} faces detected. Only the candidate should be in frame during an interview.",
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -154,7 +162,7 @@ def _get_profile_cascade():
                     _PROFILE = cascade
                     break
         if _PROFILE is None:
-            _PROFILE = False          # optional: profile detection simply stays off
+            _PROFILE = False  # optional: profile detection simply stays off
     return _PROFILE or None
 
 
@@ -173,7 +181,7 @@ def _smile_in(gray, box):
     if cascade is None:
         return False
     x, y, fw, fh = box
-    roi = gray[y + fh // 2: y + fh, x: x + fw]
+    roi = gray[y + fh // 2 : y + fh, x : x + fw]
     if roi.size == 0:
         return False
     hits = cascade.detectMultiScale(roi, scaleFactor=1.7, minNeighbors=22, minSize=(max(20, fw // 4), max(10, fh // 8)))
@@ -188,8 +196,14 @@ FLAG_MESSAGES = {
     "face_off_center": "You are far to one side of the frame.",
     "face_too_far": "You are too far from the camera.",
 }
-_SEVERITY = {"no_face": "warning", "multiple_faces": "error", "looking_away": "warning",
-             "head_down": "warning", "face_off_center": "info", "face_too_far": "info"}
+_SEVERITY = {
+    "no_face": "warning",
+    "multiple_faces": "error",
+    "looking_away": "warning",
+    "head_down": "warning",
+    "face_off_center": "info",
+    "face_too_far": "info",
+}
 
 
 def analyze_frame(image_bytes):
@@ -201,20 +215,18 @@ def analyze_frame(image_bytes):
     gray = cv2.equalizeHist(cv2.cvtColor(img, cv2.COLOR_BGR2GRAY))
     h, w = gray.shape
     min_side = max(40, int(min(h, w) * 0.12))
-    found = _get_cascade().detectMultiScale(gray, scaleFactor=1.1, minNeighbors=6,
-                                            minSize=(min_side, min_side))
+    found = _get_cascade().detectMultiScale(gray, scaleFactor=1.1, minNeighbors=6, minSize=(min_side, min_side))
     faces = _merge_overlaps([tuple(int(v) for v in f) for f in found])
     flags = []
     n = len(faces)
-    metrics = None          # position / smile of the largest face, used for the body language report
+    metrics = None  # position / smile of the largest face, used for the body language report
 
     if n == 0:
         profile = _get_profile_cascade()
         turned = False
         if profile is not None:
-            for candidate in (gray, cv2.flip(gray, 1)):      # profile cascade sees one side only
-                hits = profile.detectMultiScale(candidate, scaleFactor=1.1, minNeighbors=5,
-                                                minSize=(min_side, min_side))
+            for candidate in (gray, cv2.flip(gray, 1)):  # profile cascade sees one side only
+                hits = profile.detectMultiScale(candidate, scaleFactor=1.1, minNeighbors=5, minSize=(min_side, min_side))
                 if len(hits):
                     turned = True
                     break
@@ -224,8 +236,13 @@ def analyze_frame(image_bytes):
         flags.append("multiple_faces")
     if n >= 1:
         x, y, fw, fh = max(faces, key=lambda f: f[2] * f[3])
-        metrics = {"frontal": True, "cx": round((x + fw / 2) / w, 3), "cy": round((y + fh / 2) / h, 3),
-                   "size": round(fw / w, 3), "smile": _smile_in(gray, (x, y, fw, fh))}
+        metrics = {
+            "frontal": True,
+            "cx": round((x + fw / 2) / w, 3),
+            "cy": round((y + fh / 2) / h, 3),
+            "size": round(fw / w, 3),
+            "smile": _smile_in(gray, (x, y, fw, fh)),
+        }
     if n == 1:
         x, y, fw, fh = faces[0]
         cx, cy = (x + fw / 2) / w, (y + fh / 2) / h
@@ -261,8 +278,8 @@ EVENT_RULES = {
     "camera_stopped": (10, "Camera turned off or lost"),
 }
 MAX_EVENTS = 600
-MERGE_GAP_S = 10          # same event type within 10 s is ONE incident
-CAP_PER_TYPE = 30         # one kind of incident can cost at most 30 points
+MERGE_GAP_S = 10  # same event type within 10 s is ONE incident
+CAP_PER_TYPE = 30  # one kind of incident can cost at most 30 points
 
 
 def integrity_summary(events, frames_checked=0, duration_s=0, monitored=True):
@@ -279,8 +296,12 @@ def integrity_summary(events, frames_checked=0, duration_s=0, monitored=True):
     except (TypeError, ValueError):
         duration_s = 0.0
     if not monitored:
-        return {"monitored": False, "score": None, "risk": "not_monitored",
-                "message": "Integrity monitoring was not enabled for this session."}
+        return {
+            "monitored": False,
+            "score": None,
+            "risk": "not_monitored",
+            "message": "Integrity monitoring was not enabled for this session.",
+        }
     clean = []
     for e in list(events or [])[:MAX_EVENTS]:
         try:
@@ -291,7 +312,7 @@ def integrity_summary(events, frames_checked=0, duration_s=0, monitored=True):
             clean.append((t, kind))
     clean.sort()
 
-    incidents = []          # [type, start, end]
+    incidents = []  # [type, start, end]
     last_end = {}
     for t, kind in clean:
         prev = last_end.get(kind)
@@ -314,12 +335,17 @@ def integrity_summary(events, frames_checked=0, duration_s=0, monitored=True):
     pct = min(pct, 100.0)
 
     return {
-        "monitored": True, "score": score, "risk": risk,
-        "frames_checked": int(frames_checked), "duration_s": round(float(duration_s or 0), 1),
-        "flagged_frame_pct": pct, "incident_count": len(incidents),
+        "monitored": True,
+        "score": score,
+        "risk": risk,
+        "frames_checked": int(frames_checked),
+        "duration_s": round(float(duration_s or 0), 1),
+        "flagged_frame_pct": pct,
+        "incident_count": len(incidents),
         "counts": {k: {"label": EVENT_RULES[k][1], "incidents": c} for k, c in sorted(counts.items())},
-        "timeline": [{"type": k, "label": EVENT_RULES[k][1], "start_s": round(s, 1), "end_s": round(e, 1)}
-                     for k, s, e in incidents[:60]],
-        "message": ("These are automated indicators for a human reviewer, not proof of misconduct. "
-                    "Phones, second screens and gaze direction are not detected."),
+        "timeline": [{"type": k, "label": EVENT_RULES[k][1], "start_s": round(s, 1), "end_s": round(e, 1)} for k, s, e in incidents[:60]],
+        "message": (
+            "These are automated indicators for a human reviewer, not proof of misconduct. "
+            "Phones, second screens and gaze direction are not detected."
+        ),
     }

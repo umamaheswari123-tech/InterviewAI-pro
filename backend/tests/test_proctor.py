@@ -1,6 +1,7 @@
 """Tests for continuous integrity monitoring (frame analysis + integrity report).
 Uses a real face photo bundled in tests/fixtures (NASA astronaut portrait, public domain), so no
 extra package is needed.   Run from the project root:   python backend/tests/test_proctor.py"""
+
 import os
 import sys
 
@@ -70,8 +71,10 @@ ev = [{"type": "multiple_faces", "t": 10 * i} for i in range(0, 30)]
 ev = [{"type": "multiple_faces", "t": 20 * i} for i in range(10)]
 s = proctor.integrity_summary(ev, 50, 300)
 check(s["score"] == 70, "one type is capped at 30 points")
-ev = [{"type": k, "t": 20 * i} for i, k in enumerate(["multiple_faces", "tab_switch", "paste", "camera_stopped",
-                                                         "no_face", "looking_away"] * 3)]
+ev = [
+    {"type": k, "t": 20 * i}
+    for i, k in enumerate(["multiple_faces", "tab_switch", "paste", "camera_stopped", "no_face", "looking_away"] * 3)
+]
 s = proctor.integrity_summary(ev, 50, 400)
 check(s["risk"] in ("medium", "high") and s["score"] < 70, "many different incidents lower the score")
 
@@ -83,10 +86,13 @@ check("not proof of misconduct" in s["message"], "report carries the honesty dis
 
 # ---- resume tips (same file keeps the new-feature tests together)
 from modules.resume_tips import improvement_tips
-good = ("Jane Doe jane@x.com +91 98765 43210 github.com/jane linkedin.com/in/jane\nEducation B.Tech CSE CGPA 8.1\n"
-        "Skills Python SQL\nProjects\nBuilt a fake job detector with 94% accuracy on 18000 postings. "
-        "Developed a REST API, deployed it and optimized latency by 30%. Implemented tests for 90% coverage.\n"
-        "Internship at Acme\nCertifications NPTEL " + "word " * 250)
+
+good = (
+    "Jane Doe jane@x.com +91 98765 43210 github.com/jane linkedin.com/in/jane\nEducation B.Tech CSE CGPA 8.1\n"
+    "Skills Python SQL\nProjects\nBuilt a fake job detector with 94% accuracy on 18000 postings. "
+    "Developed a REST API, deployed it and optimized latency by 30%. Implemented tests for 90% coverage.\n"
+    "Internship at Acme\nCertifications NPTEL " + "word " * 250
+)
 g = improvement_tips(good, ["docker"])
 check(g["score"] >= 85, f"complete resume scores high ({g['score']})")
 check(any("docker" in t["tip"] for t in g["tips"]), "missing JD skills are suggested")

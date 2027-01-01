@@ -5,10 +5,13 @@ import { Alert } from './ui'
 
 function micErrorMessage(err) {
   const name = (err && err.name) || ''
-  if (typeof window !== 'undefined' && window.isSecureContext === false) return 'The browser only allows the microphone on a secure page: open the app as http://localhost or over https.'
-  if (name === 'NotAllowedError' || name === 'SecurityError') return 'Microphone permission was blocked. Click the lock icon in the address bar, choose Allow, then press Record again.'
+  if (typeof window !== 'undefined' && window.isSecureContext === false)
+    return 'The browser only allows the microphone on a secure page: open the app as http://localhost or over https.'
+  if (name === 'NotAllowedError' || name === 'SecurityError')
+    return 'Microphone permission was blocked. Click the lock icon in the address bar, choose Allow, then press Record again.'
   if (name === 'NotFoundError') return 'No microphone was found. Plug one in or type your answer instead.'
-  if (name === 'NotReadableError') return 'The microphone is busy. Close other apps that use it, then press Record again.'
+  if (name === 'NotReadableError')
+    return 'The microphone is busy. Close other apps that use it, then press Record again.'
   return 'Could not access the microphone. Check the browser permission, or type your answer instead.'
 }
 
@@ -21,30 +24,56 @@ export function VoiceRecorder({ available, onResult }) {
   const [note, setNote] = useState('')
 
   async function start() {
-    setError(''); setNote('')
-    try { setRec(await startRecording()) } catch (e) { setError(micErrorMessage(e)) }
+    setError('')
+    setNote('')
+    try {
+      setRec(await startRecording())
+    } catch (e) {
+      setError(micErrorMessage(e))
+    }
   }
   async function stop() {
     setBusy(true)
     try {
-      const wav = await rec.stop(); setRec(null)
+      const wav = await rec.stop()
+      setRec(null)
       const res = await api.transcribe(wav)
       if (res.error) setError(res.error)
       else setNote('✅ Transcribed. Please read the text in the answer box and fix any mistakes before you submit.')
       onResult(res)
-    } catch (e) { setError(e.message || 'Recording failed.'); setRec(null) } finally { setBusy(false) }
+    } catch (e) {
+      setError(e.message || 'Recording failed.')
+      setRec(null)
+    } finally {
+      setBusy(false)
+    }
   }
 
   return (
     <div className="voice">
       <div className="row">
-        {rec ? <button type="button" onClick={stop} disabled={busy}>⏹ Stop &amp; analyse</button>
-             : <button type="button" onClick={start} disabled={busy}>🎙️ Record answer</button>}
+        {rec ? (
+          <button type="button" onClick={stop} disabled={busy}>
+            ⏹ Stop &amp; analyse
+          </button>
+        ) : (
+          <button type="button" onClick={start} disabled={busy}>
+            🎙️ Record answer
+          </button>
+        )}
         {rec ? <span className="muted">🔴 Recording… speak now</span> : null}
         {busy ? <span className="muted">Analysing…</span> : null}
       </div>
-      <p className="muted small">Optional. Pressing Record uses your microphone (you consent to this); the audio is analysed and not stored. You can always type instead.</p>
-      {!available ? <p className="muted small">Offline speech-to-text is not installed on the server; your delivery (pace, pauses, volume) is still analysed, and you can type the answer.</p> : null}
+      <p className="muted small">
+        Optional. Pressing Record uses your microphone (you consent to this); the audio is analysed and not stored. You
+        can always type instead.
+      </p>
+      {!available ? (
+        <p className="muted small">
+          Offline speech-to-text is not installed on the server; your delivery (pace, pauses, volume) is still analysed,
+          and you can type the answer.
+        </p>
+      ) : null}
       {note ? <p className="small">{note}</p> : null}
       <Alert kind="warn">{error}</Alert>
     </div>
@@ -57,10 +86,15 @@ export function SpeakButton({ text }) {
   const speak = () => {
     window.speechSynthesis.cancel()
     const u = new SpeechSynthesisUtterance(text)
-    u.lang = 'en-IN'; u.rate = 0.95
+    u.lang = 'en-IN'
+    u.rate = 0.95
     window.speechSynthesis.speak(u)
   }
-  return <button type="button" className="link" onClick={speak} aria-label="Read the question aloud">🔊 Read question aloud</button>
+  return (
+    <button type="button" className="link" onClick={speak} aria-label="Read the question aloud">
+      🔊 Read question aloud
+    </button>
+  )
 }
 
 // OPTIONAL dictation with the browser's speech recognition (Chrome / Edge). Unlike the offline recorder above, the
@@ -69,24 +103,53 @@ export function Dictate({ onText }) {
   const [on, setOn] = useState(false)
   const [err, setErr] = useState('')
   const recRef = useRef(null)
-  const Rec = typeof window !== 'undefined' ? (window.SpeechRecognition || window.webkitSpeechRecognition) : null
+  const Rec = typeof window !== 'undefined' ? window.SpeechRecognition || window.webkitSpeechRecognition : null
   if (!Rec) return null
   const start = () => {
     setErr('')
     const r = new Rec()
-    r.lang = 'en-IN'; r.interimResults = false; r.continuous = true
-    r.onresult = (e) => { const t = Array.from(e.results).slice(e.resultIndex).map((x) => x[0].transcript).join(' '); if (t.trim()) onText(t.trim()) }
-    r.onerror = (e) => { setOn(false); setErr(e.error === 'not-allowed' ? 'Microphone permission was blocked.' : 'Dictation stopped: ' + e.error) }
+    r.lang = 'en-IN'
+    r.interimResults = false
+    r.continuous = true
+    r.onresult = (e) => {
+      const t = Array.from(e.results)
+        .slice(e.resultIndex)
+        .map((x) => x[0].transcript)
+        .join(' ')
+      if (t.trim()) onText(t.trim())
+    }
+    r.onerror = (e) => {
+      setOn(false)
+      setErr(e.error === 'not-allowed' ? 'Microphone permission was blocked.' : 'Dictation stopped: ' + e.error)
+    }
     r.onend = () => setOn(false)
-    r.start(); setOn(true)
+    r.start()
+    setOn(true)
     recRef.current = r
   }
-  const stop = () => { if (recRef.current) recRef.current.stop(); setOn(false) }
+  const stop = () => {
+    if (recRef.current) recRef.current.stop()
+    setOn(false)
+  }
   return (
     <span>
-      {on ? <button type="button" onClick={stop}>⏹ Stop dictation</button>
-          : <button type="button" onClick={start} title="Uses your browser's speech service. Audio is sent to the browser vendor.">🗣️ Dictate (browser)</button>}
-      <span className="muted small"> More accurate, but your browser sends the audio to its speech service (Google in Chrome).</span>
+      {on ? (
+        <button type="button" onClick={stop}>
+          ⏹ Stop dictation
+        </button>
+      ) : (
+        <button
+          type="button"
+          onClick={start}
+          title="Uses your browser's speech service. Audio is sent to the browser vendor."
+        >
+          🗣️ Dictate (browser)
+        </button>
+      )}
+      <span className="muted small">
+        {' '}
+        More accurate, but your browser sends the audio to its speech service (Google in Chrome).
+      </span>
       {err ? <span className="small"> {err}</span> : null}
     </span>
   )

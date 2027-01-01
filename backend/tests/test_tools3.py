@@ -1,4 +1,5 @@
 """Resume builder and study plan."""
+
 import io
 from datetime import date
 
@@ -18,6 +19,7 @@ with c_factory() as c:
     d = c.post("/api/resume/build/docx", json=body, headers=head)
     ok(d.status_code == 200, "docx with markup and control characters")
     from docx import Document
+
     text = "\n".join(p.text for p in Document(io.BytesIO(d.content)).paragraphs)
     ok("Test <b>& Co" in text and "Built <x> & y" in text, "text kept as typed")
     ok(c.post("/api/resume/build/pdf", json=body, headers=head).content.startswith(b"%PDF"), "pdf")
@@ -39,8 +41,10 @@ with c_factory() as c:
     ok(first["total"] == 4 and "@@RESULTS@@" in first["harness"], "browser gets the test runner")
     ok(c.post("/api/coding/result", json={"problem_id": "C01", "passed": 4}, headers=head).status_code == 200, "save")
     ok(c.post("/api/coding/result", json={"problem_id": "C01", "passed": 9}, headers=head).status_code == 400, "too high")
-    ok("disabled" in c.post("/api/coding/submit", json={"problem_id": "C01", "code": "x=1"}, headers=head).json()["error"],
-       "server still refuses to run code")
+    ok(
+        "disabled" in c.post("/api/coding/submit", json={"problem_id": "C01", "code": "x=1"}, headers=head).json()["error"],
+        "server still refuses to run code",
+    )
     policy = c.get("/py-worker.js").headers["content-security-policy"]
     ok("cdn.jsdelivr.net" in policy and "'self' https" in policy, "worker policy")
     ok("jsdelivr" not in c.get("/api/health").headers["content-security-policy"], "rest of the site unchanged")

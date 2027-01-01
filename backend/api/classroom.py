@@ -1,4 +1,5 @@
 """Classes with assignments, and human review of the answer scorer."""
+
 import json
 import secrets
 from datetime import date
@@ -10,7 +11,7 @@ from sqlalchemy.exc import IntegrityError
 
 from modules import db
 
-MIN_RATED = 30     # below this many rated answers, no agreement figure is shown
+MIN_RATED = 30  # below this many rated answers, no agreement figure is shown
 
 
 class ClassIn(BaseModel):
@@ -73,8 +74,7 @@ def spearman(a, b):
 def _reviewable():
     """Every typed answer from users who currently allow review."""
     s = db.sessions.c
-    query = select(s.id, s.user_id, s.evaluations_json).where(
-        s.user_id.in_(select(db.consents.c.user_id))).order_by(s.id.desc()).limit(500)
+    query = select(s.id, s.user_id, s.evaluations_json).where(s.user_id.in_(select(db.consents.c.user_id))).order_by(s.id.desc()).limit(500)
     for row in _rows(query):
         for idx, ev in enumerate(json.loads(row["evaluations_json"])):
             if ev.get("answer_text", "").strip():
@@ -104,11 +104,14 @@ def register(app, current_user, faculty_user):
             counts[key] = counts.get(key, 0) + 1
             if r["rater_id"] == user["id"]:
                 mine.add(key)
-        open_items = [(counts.get((s, i), 0) != 1, s, i, ev) for s, owner, i, ev in _reviewable()
-                      if owner != user["id"] and (s, i) not in mine and counts.get((s, i), 0) < 2]
+        open_items = [
+            (counts.get((s, i), 0) != 1, s, i, ev)
+            for s, owner, i, ev in _reviewable()
+            if owner != user["id"] and (s, i) not in mine and counts.get((s, i), 0) < 2
+        ]
         if not open_items:
             return {"item": None}
-        _, sid, idx, ev = min(open_items, key=lambda t: t[0])   # finish half-rated answers first
+        _, sid, idx, ev = min(open_items, key=lambda t: t[0])  # finish half-rated answers first
         return {"item": {"session_id": sid, "idx": idx, "question": ev["question"], "answer": ev["answer_text"]}}
 
     @app.post("/api/review/rate")
@@ -126,12 +129,14 @@ def register(app, current_user, faculty_user):
         scores = {}
         for r in _rows(select(db.ratings).order_by(db.ratings.c.id)):
             scores.setdefault((r["session_id"], r["idx"]), []).append(r["score"])
-        pairs = [(scores[(s, i)], ev["overall_score"]) for s, _, i, ev in _reviewable()
-                 if len(scores.get((s, i), [])) >= 2]
+        pairs = [(scores[(s, i)], ev["overall_score"]) for s, _, i, ev in _reviewable() if len(scores.get((s, i), [])) >= 2]
         enough = len(pairs) >= MIN_RATED
-        return {"rated_by_two": len(pairs), "needed": MIN_RATED,
-                "raters_agreement": spearman([p[0][0] for p in pairs], [p[0][1] for p in pairs]) if enough else None,
-                "scorer_vs_humans": spearman([sum(p[0][:2]) / 2 for p in pairs], [p[1] for p in pairs]) if enough else None}
+        return {
+            "rated_by_two": len(pairs),
+            "needed": MIN_RATED,
+            "raters_agreement": spearman([p[0][0] for p in pairs], [p[0][1] for p in pairs]) if enough else None,
+            "scorer_vs_humans": spearman([sum(p[0][:2]) / 2 for p in pairs], [p[1] for p in pairs]) if enough else None,
+        }
 
     @app.post("/api/classes")
     def create_class(body: ClassIn, user=Depends(faculty_user)):
@@ -151,7 +156,7 @@ def register(app, current_user, faculty_user):
         try:
             _write(insert(db.class_members).values(class_id=found[0]["id"], user_id=user["id"]))
         except IntegrityError:
-            pass                                    # already a member
+            pass  # already a member
         return {"name": found[0]["name"]}
 
     @app.get("/api/classes")
@@ -179,8 +184,11 @@ def register(app, current_user, faculty_user):
     @app.post("/api/classes/{class_id}/assignments")
     def add_assignment(class_id: int, body: AssignmentIn, user=Depends(faculty_user)):
         _owned(class_id, user)
-        _write(insert(db.assignments).values(class_id=class_id, title=body.title.strip(), role=body.role,
-                                             created=db._now(), due=body.due.isoformat()))
+        _write(
+            insert(db.assignments).values(
+                class_id=class_id, title=body.title.strip(), role=body.role, created=db._now(), due=body.due.isoformat()
+            )
+        )
         return {"ok": True}
 
     @app.get("/api/classes/{class_id}/progress")
@@ -188,8 +196,7 @@ def register(app, current_user, faculty_user):
         _owned(class_id, user)
         a, m, u = db.assignments.c, db.class_members.c, db.users.c
         tasks = _rows(select(db.assignments).where(a.class_id == class_id).order_by(a.due))
-        students = _rows(select(u.id, u.username).where(
-            u.id.in_(select(m.user_id).where(m.class_id == class_id))).order_by(u.username))
+        students = _rows(select(u.id, u.username).where(u.id.in_(select(m.user_id).where(m.class_id == class_id))).order_by(u.username))
         for s in students:
             done = db.get_sessions(s["id"])
             s["scores"] = [_best(done, t) for t in tasks]
@@ -198,6 +205,9 @@ def register(app, current_user, faculty_user):
 
 def _best(done, task):
     """Best score for the task's role between the day it was set and its due date, or None."""
-    scores = [s["summary"].get("avg_overall_score", 0) for s in done
-              if s["role"] == task["role"] and s["timestamp"] >= task["created"] and s["timestamp"][:10] <= task["due"]]
+    scores = [
+        s["summary"].get("avg_overall_score", 0)
+        for s in done
+        if s["role"] == task["role"] and s["timestamp"] >= task["created"] and s["timestamp"][:10] <= task["due"]
+    ]
     return max(scores) if scores else None

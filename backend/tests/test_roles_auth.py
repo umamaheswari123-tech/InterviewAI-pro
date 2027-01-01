@@ -1,5 +1,6 @@
 """Job role catalog seeding/upgrade and login by username or email.
 Run from the project root:   python backend/tests/test_roles_auth.py"""
+
 import os
 import sqlite3
 import sys
@@ -21,11 +22,13 @@ def fresh_modules(db_file):
     """Import db/auth against a specific SQLite file (modules read DATABASE_URL at import time)."""
     os.environ["DATABASE_URL"] = "sqlite:///" + db_file
     import modules
+
     for m in ("db", "auth"):
         sys.modules.pop("modules." + m, None)
         if hasattr(modules, m):
             delattr(modules, m)
     from modules import auth, db
+
     db.init_db()
     return db, auth
 
@@ -35,8 +38,14 @@ d = tempfile.mkdtemp()
 db, auth = fresh_modules(os.path.join(d, "new.db"))
 cats = db.list_categories()
 check(len(cats) >= 30, f"new database seeded with {len(cats)} roles (30+ required)")
-check(all(c["domain"] != "Other" for c in cats) and sum(1 for c in cats if c["interview_role"]) >= 0.6 * len(cats), "every bundled role has a domain; most can start an interview")
-check({c["domain"] for c in cats} >= {"Software Development", "Data & Analytics", "Cloud & DevOps", "Cyber Security", "Testing & QA"}, "domains present")
+check(
+    all(c["domain"] != "Other" for c in cats) and sum(1 for c in cats if c["interview_role"]) >= 0.6 * len(cats),
+    "every bundled role has a domain; most can start an interview",
+)
+check(
+    {c["domain"] for c in cats} >= {"Software Development", "Data & Analytics", "Cloud & DevOps", "Cyber Security", "Testing & QA"},
+    "domains present",
+)
 n = len(cats)
 db.init_db()
 check(len(db.list_categories()) == n, "restarting does not duplicate roles")
@@ -58,10 +67,13 @@ con = sqlite3.connect(old)
 con.execute("DELETE FROM job_categories")
 for name, jd in db3._SEED_CATEGORIES:
     con.execute("INSERT INTO job_categories (name, jd_text) VALUES (?, ?)", (name, jd))
-con.commit(); con.close()
+con.commit()
+con.close()
 db4, _ = fresh_modules(old)
 names = {c["name"] for c in db4.list_categories()}
-check(len(names) >= 30 and {"Python Developer", "Data Analyst", "ML Engineer"} <= names, "old 3-role database is upgraded to the full catalog")
+check(
+    len(names) >= 30 and {"Python Developer", "Data Analyst", "ML Engineer"} <= names, "old 3-role database is upgraded to the full catalog"
+)
 check(len(names) == len(db4.list_categories()), "no duplicate role names after the upgrade")
 orig = [c for c in db4.list_categories() if c["name"] == "ML Engineer"][0]
 check("scikit-learn" in orig["jd_text"] and orig["domain"] == "AI & Machine Learning", "original role keeps its text and gets its domain")
@@ -72,7 +84,8 @@ db5, _ = fresh_modules(edited)
 con = sqlite3.connect(edited)
 con.execute("DELETE FROM job_categories")
 con.execute("INSERT INTO job_categories (name, jd_text) VALUES ('Python Developer', 'my own edited text')")
-con.commit(); con.close()
+con.commit()
+con.close()
 db6, _ = fresh_modules(edited)
 check([c["name"] for c in db6.list_categories()] == ["Python Developer"], "an edited database is never touched")
 
@@ -97,6 +110,7 @@ ok, err = auth7.login_with_status("anita", "Goodpass1")
 check(ok and ok["email"] == "", "a user without an email logs in with the username")
 # two old accounts sharing one e-mail: email login must not guess
 import sqlalchemy as sa
+
 with db7.engine.begin() as conn:
     conn.execute(sa.update(db7.users).where(db7.users.c.username == "anita").values(email="ravi@example.com"))
 check(db7.find_user_for_login("ravi@example.com") is None, "an e-mail shared by two accounts never logs anyone in")

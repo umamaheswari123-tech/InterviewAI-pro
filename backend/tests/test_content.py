@@ -1,5 +1,6 @@
 """Content tests: every question, aptitude item and coding problem is complete and correct.
 Run from the project root:   python backend/tests/test_content.py"""
+
 import json
 import os
 import sys
@@ -30,28 +31,39 @@ check(len(roles) == 8, "eight roles with their own questions")
 for role in roles:
     items = [q for q in bank if q["role"] == role]
     need = 12 if role in ("Python Developer", "Data Analyst", "ML Engineer", "Full Stack Developer") else 8
-    check(len([q for q in items if q["type"] == "technical"]) >= need and any(q["type"] == "behavioral" for q in items),
-          f"{role}: {need}+ technical and at least 1 behavioral question")
+    check(
+        len([q for q in items if q["type"] == "technical"]) >= need and any(q["type"] == "behavioral" for q in items),
+        f"{role}: {need}+ technical and at least 1 behavioral question",
+    )
 # alias roles reuse the closest real roles' questions
 for alias, spec in ie.ALIAS_ROLES.items():
     check(alias not in roles and set(spec["from"]) <= roles, f"alias role {alias} maps to real roles")
     pool = ie.role_pool(alias)
-    check(sum(1 for q in pool if q["type"] == "technical") >= 5 and any(q["type"] == "behavioral" for q in pool),
-          f"alias role {alias} has 5+ technical and a behavioral question")
+    check(
+        sum(1 for q in pool if q["type"] == "technical") >= 5 and any(q["type"] == "behavioral" for q in pool),
+        f"alias role {alias} has 5+ technical and a behavioral question",
+    )
     check(all(q["role"] == alias for q in pool), f"alias role {alias} labels its questions")
 check(set(ie.get_available_roles()) == roles | set(ie.ALIAS_ROLES), "available roles = real + alias roles")
 check(len(ie.get_questions("Backend Developer", "all", 5)) == 5, "alias role returns questions")
 
 # job role catalog (Resume Analyzer dropdown)
 from modules import resume_parser as rp
+
 catalog = json.load(open("data/job_roles.json", encoding="utf-8"))
 all_sk, _t = rp.load_skill_taxonomy()
 check(sum(1 for r in catalog if r["interview_role"]) >= 0.6 * len(catalog), "most roles can start a practice interview")
-check(len(catalog) >= 60 and len({r["domain"] for r in catalog}) >= 12, f"{len(catalog)} roles in {len({r['domain'] for r in catalog})} domains")
+check(
+    len(catalog) >= 60 and len({r["domain"] for r in catalog}) >= 12,
+    f"{len(catalog)} roles in {len({r['domain'] for r in catalog})} domains",
+)
 check(len(catalog) >= 30 and len({r["name"] for r in catalog}) == len(catalog), f"{len(catalog)} unique job roles (30+ required)")
 check(len({r["domain"] for r in catalog}) >= 6, "roles are grouped in 6+ domains")
 for r in catalog:
-    check(r["interview_role"] == "" or r["interview_role"] in set(ie.get_available_roles()), f"{r['name']}: interview role {r['interview_role']} exists (or none)")
+    check(
+        r["interview_role"] == "" or r["interview_role"] in set(ie.get_available_roles()),
+        f"{r['name']}: interview role {r['interview_role']} exists (or none)",
+    )
     check(len(rp.extract_skills(r["jd_text"], all_sk)) >= 6, f"{r['name']}: job description yields 6+ detectable skills")
 VAGUE = "It depends on the situation. I would try to do my best, think about it carefully and learn more about it."
 for q in bank:
@@ -81,24 +93,32 @@ check(len(probs) >= 16 and len({p["id"] for p in probs}) == len(probs), f"{len(p
 check({p["id"] for p in probs} == set(sols), "every coding problem has a reference solution in tests/fixtures")
 for p in probs:
     r = coding.run_submission(p, sols[p["id"]])
-    check(not r.get("error") and r["passed"] == r["total"] and r["total"] >= 3, f"{p['id']} reference solution passes all {r.get('total')} tests")
+    check(
+        not r.get("error") and r["passed"] == r["total"] and r["total"] >= 3,
+        f"{p['id']} reference solution passes all {r.get('total')} tests",
+    )
     bad = coding.run_submission(p, f"def {p['function']}(*a):\n    return None\n")
     check(bad["passed"] < bad["total"], f"{p['id']} a wrong answer does not pass")
     check(p["starter"].startswith(f"def {p['function']}("), f"{p['id']} starter code names the function")
 
 # ---------------------------------------------------------------- resume level -> question order
 from modules.resume_link import build_weights, infer_level, rank_questions
+
 check(infer_level("B.Tech student, internship at CodSoft", {"degrees": ["B.Tech"]})[0] == "fresher", "student resume -> fresher")
 check(infer_level("Backend engineer with 4 years of experience in Django")[0] == "experienced", "4 years -> experienced")
 check(infer_level("Over 1 year of experience as an intern")[0] == "fresher", "1 year -> fresher")
 check(infer_level("")[0] == "fresher", "empty text -> fresher (safe default)")
 pool = [q for q in bank if q["role"] == "Python Developer" and q["type"] == "technical"]
 import random
+
 w = build_weights(["python"], [])
 for seed in range(5):
     f, _ = rank_questions(pool, w, 4, rng=random.Random(seed), level="fresher")
     e, _ = rank_questions(pool, w, 4, rng=random.Random(seed), level="experienced")
     order = {"easy": 0, "medium": 1, "hard": 2}
-    check(sum(order[q["difficulty"]] for q in f) <= sum(order[q["difficulty"]] for q in e), f"fresher gets easier questions than experienced (seed {seed})")
+    check(
+        sum(order[q["difficulty"]] for q in f) <= sum(order[q["difficulty"]] for q in e),
+        f"fresher gets easier questions than experienced (seed {seed})",
+    )
 
 print(f"All {PASSED} content checks passed.")

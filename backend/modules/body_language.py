@@ -12,6 +12,7 @@ Honest scope: these are proxies measured with classical OpenCV detectors. "Eye c
 face is front-facing and near the centre of the screen (not real gaze tracking); "posture" is how
 steady the head stays; "expression" is a simple smile detector. They give practice hints only.
 """
+
 import numpy as np
 
 MIN_SAMPLES = 6
@@ -42,9 +43,12 @@ def _clean(samples):
 def body_language_summary(samples):
     rows = _clean(samples)
     if len(rows) < MIN_SAMPLES:
-        return {"available": False, "samples": len(rows),
-                "message": "Not enough camera samples for a body language report (turn on integrity monitoring and "
-                           "answer for at least a minute)."}
+        return {
+            "available": False,
+            "samples": len(rows),
+            "message": "Not enough camera samples for a body language report (turn on integrity monitoring and "
+            "answer for at least a minute).",
+        }
     n = len(rows)
     front = [r for r in rows if r["frontal"] is True]
     contact = [r for r in front if abs(r["cx"] - 0.5) <= 0.2 and 0.15 <= r["cy"] <= 0.65]
@@ -53,7 +57,8 @@ def body_language_summary(samples):
     absent = round(100 * sum(1 for r in rows if r["frontal"] is None) / n, 1)
 
     if len(front) >= 3:
-        cy = np.array([r["cy"] for r in front]); size = np.array([r["size"] for r in front])
+        cy = np.array([r["cy"] for r in front])
+        size = np.array([r["size"] for r in front])
         cx = np.array([r["cx"] for r in front])
         steadiness = float(np.std(cy) + 0.6 * np.std(size))
         posture = round(max(0.0, 100.0 - steadiness / 0.12 * 100.0), 1)
@@ -94,10 +99,17 @@ def body_language_summary(samples):
         else:
             tips.append("A natural amount of smiling was detected.")
     return {
-        "available": True, "samples": n, "non_verbal_score": score,
-        "eye_contact_pct": eye_contact, "head_turned_pct": away, "out_of_view_pct": absent,
-        "posture_score": posture, "posture_label": posture_label,
-        "movement_score": calm, "movement_label": movement_label, "smile_pct": smile_pct,
+        "available": True,
+        "samples": n,
+        "non_verbal_score": score,
+        "eye_contact_pct": eye_contact,
+        "head_turned_pct": away,
+        "out_of_view_pct": absent,
+        "posture_score": posture,
+        "posture_label": posture_label,
+        "movement_score": calm,
+        "movement_label": movement_label,
+        "smile_pct": smile_pct,
         "tips": tips,
         "note": "Measured with simple OpenCV face detectors: practice hints, not real gaze or emotion recognition.",
     }

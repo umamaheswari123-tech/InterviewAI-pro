@@ -3,12 +3,16 @@ const BASE = (typeof import.meta !== 'undefined' && import.meta.env && import.me
 let token = typeof localStorage !== 'undefined' ? localStorage.getItem('iai_token') : null
 
 export class ApiError extends Error {
-  constructor(message, status) { super(message); this.status = status }
+  constructor(message, status) {
+    super(message)
+    this.status = status
+  }
 }
 
 export function setToken(t) {
   token = t
-  if (t) localStorage.setItem('iai_token', t); else localStorage.removeItem('iai_token')
+  if (t) localStorage.setItem('iai_token', t)
+  else localStorage.removeItem('iai_token')
 }
 export const getToken = () => token
 
@@ -22,8 +26,10 @@ async function request(path, { method = 'GET', json, form, raw = false } = {}) {
   const headers = {}
   if (token) headers.Authorization = `Bearer ${token}`
   let body
-  if (json !== undefined) { headers['Content-Type'] = 'application/json'; body = JSON.stringify(json) }
-  else if (form) body = form
+  if (json !== undefined) {
+    headers['Content-Type'] = 'application/json'
+    body = JSON.stringify(json)
+  } else if (form) body = form
   const res = await fetch(BASE + path, { method, headers, body })
   if (res.status === 401 && token && !path.startsWith('/api/auth')) {
     setToken(null)
@@ -31,7 +37,11 @@ async function request(path, { method = 'GET', json, form, raw = false } = {}) {
   }
   if (!res.ok) {
     let detail = res.statusText
-    try { detail = messageFrom((await res.json()).detail) } catch { /* not JSON */ }
+    try {
+      detail = messageFrom((await res.json()).detail)
+    } catch {
+      /* not JSON */
+    }
     throw new ApiError(detail, res.status)
   }
   return raw ? res : res.json()
@@ -42,7 +52,11 @@ export async function downloadPdf(path, filename, json) {
   const blob = await res.blob()
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
-  a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove()
+  a.href = url
+  a.download = filename
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
@@ -62,8 +76,11 @@ export const api = {
   roles: () => request('/api/roles'),
   // job description, role and domain are all optional
   analyzeResume: (file, { jd = '', role = '', domain = '' } = {}) => {
-    const form = new FormData(); form.append('file', file); form.append('jd_text', jd)
-    form.append('role', role); form.append('domain', domain)
+    const form = new FormData()
+    form.append('file', file)
+    form.append('jd_text', jd)
+    form.append('role', role)
+    form.append('domain', domain)
     return request('/api/resume/analyze', { method: 'POST', form })
   },
   resetPassword: (b) => request('/api/auth/reset', { method: 'POST', json: b }),
@@ -83,15 +100,18 @@ export const api = {
   startInterview: (b) => request('/api/interview/start', { method: 'POST', json: b }),
   submitInterview: (b) => request('/api/interview/submit', { method: 'POST', json: b }),
   proctorFrame: (blob) => {
-    const form = new FormData(); form.append('file', blob, 'frame.jpg')
+    const form = new FormData()
+    form.append('file', blob, 'frame.jpg')
     return request('/api/proctor/frame', { method: 'POST', form })
   },
   proctorCheck: (blob) => {
-    const form = new FormData(); form.append('file', blob, 'snapshot.jpg')
+    const form = new FormData()
+    form.append('file', blob, 'snapshot.jpg')
     return request('/api/proctor/check', { method: 'POST', form })
   },
   transcribe: (blob) => {
-    const form = new FormData(); form.append('file', blob, 'answer.wav')
+    const form = new FormData()
+    form.append('file', blob, 'answer.wav')
     return request('/api/voice/transcribe', { method: 'POST', form })
   },
   aptitudeQuestions: (category, n) => request(`/api/aptitude/questions?category=${category}&n=${n}`),
@@ -120,7 +140,11 @@ export const api = {
     audit: (page = 1) => request(`/api/admin/audit?page=${page}`),
     setRole: (id, role) => request(`/api/admin/users/${id}/role`, { method: 'PUT', json: { role } }),
     resetPassword: (id) => request(`/api/admin/users/${id}/password`, { method: 'PUT' }),
-    importQuestions: (file) => { const form = new FormData(); form.append('file', file); return request('/api/admin/questions/import', { method: 'POST', form }) },
+    importQuestions: (file) => {
+      const form = new FormData()
+      form.append('file', file)
+      return request('/api/admin/questions/import', { method: 'POST', form })
+    },
     analytics: () => request('/api/admin/analytics'),
     deleteUser: (id) => request(`/api/admin/users/${id}`, { method: 'DELETE' }),
     questions: (page = 1) => request(`/api/admin/questions?page=${page}`),

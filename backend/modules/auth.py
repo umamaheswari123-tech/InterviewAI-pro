@@ -27,9 +27,7 @@ def hash_password(password: str) -> str:
 def verify_password(password: str, stored: str) -> bool:
     try:
         _algo, iters, salt_hex, hash_hex = stored.split("$")
-        dk = hashlib.pbkdf2_hmac(
-            "sha256", password.encode("utf-8"), bytes.fromhex(salt_hex), int(iters)
-        )
+        dk = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), bytes.fromhex(salt_hex), int(iters))
         return hmac.compare_digest(dk.hex(), hash_hex)
     except Exception:
         return False
@@ -80,7 +78,7 @@ def register(username, password, confirm, email=""):
         return None, "That email is already used by another account."
     user = db.create_user(username, hash_password(password), email)
     if user:
-        user["recovery_code"] = issue_recovery_code(user["id"])   # shown once, right after registration
+        user["recovery_code"] = issue_recovery_code(user["id"])  # shown once, right after registration
     if user is None:
         return None, "That username is already taken."
     return user, None
@@ -101,8 +99,7 @@ def login_with_status(username, password):
         db.record_failed_login(row["username"])
         return None, "Invalid username or password."
     db.reset_failed_logins(row["username"])
-    return {"id": row["id"], "username": row["username"],
-            "email": row["email"], "role": row["role"]}, None
+    return {"id": row["id"], "username": row["username"], "email": row["email"], "role": row["role"]}, None
 
 
 def login(username, password):
@@ -110,13 +107,14 @@ def login(username, password):
     return login_with_status(username, password)[0]
 
 
-_CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"          # no look-alike characters (0/O, 1/I/L)
+_CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"  # no look-alike characters (0/O, 1/I/L)
 
 
 def new_recovery_code():
     import secrets
+
     raw = "".join(secrets.choice(_CODE_CHARS) for _ in range(12))
-    return "-".join(raw[i:i + 4] for i in range(0, 12, 4))
+    return "-".join(raw[i : i + 4] for i in range(0, 12, 4))
 
 
 def issue_recovery_code(user_id):
@@ -130,14 +128,14 @@ def reset_password_with_code(username, code, new_password):
     """Forgot-password flow that needs no e-mail. Returns (new_recovery_code, None) or (None, error)."""
     generic = "Username or recovery code is not correct."
     from modules import ratelimit
+
     if ratelimit.enabled() and not ratelimit.LIMITERS["reset"].allow("reset:" + (username or "").strip().lower()):
         return None, "Too many attempts for this account. Please wait 15 minutes and try again."
     row = db.get_user(username or "")
     code = (code or "").strip().upper().replace(" ", "")
     if not row or not row.get("recovery_hash") or not verify_password(code, row["recovery_hash"]):
         return None, generic
-    if not (8 <= len(new_password or "") <= 128) or not (any(c.isalpha() for c in new_password)
-                                            and any(c.isdigit() for c in new_password)):
+    if not (8 <= len(new_password or "") <= 128) or not (any(c.isalpha() for c in new_password) and any(c.isdigit() for c in new_password)):
         return None, "New password must be at least 8 characters with letters and numbers."
     db.set_password_hash(row["id"], hash_password(new_password))
     return issue_recovery_code(row["id"]), None
@@ -148,8 +146,7 @@ def change_password(username, old_password, new_password):
     row = db.get_user(username)
     if not row or not verify_password(old_password or "", row["password_hash"]):
         return "Current password is incorrect."
-    if not (8 <= len(new_password or "") <= 128) or not (any(c.isalpha() for c in new_password)
-                                            and any(c.isdigit() for c in new_password)):
+    if not (8 <= len(new_password or "") <= 128) or not (any(c.isalpha() for c in new_password) and any(c.isdigit() for c in new_password)):
         return "New password must be at least 8 characters with letters and numbers."
     db.set_password_hash(row["id"], hash_password(new_password))
     return None

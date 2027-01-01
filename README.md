@@ -6,6 +6,9 @@
 
 > Folder map: see `docs/PROJECT_STRUCTURE.md`. All reports and guides are in `docs/`.
 
+**Live demo:** https://interviewai-pro-uist.onrender.com (free hosting: the first load after a quiet period is slow)
+
+
 ## 1. Problem Statement
 
 Students preparing for campus placements face disconnected problems:
@@ -74,7 +77,7 @@ Students preparing for campus placements face disconnected problems:
 ### 4.2 AI Mock Interview
 - Role-based question bank (101 questions across 8 roles, 3 difficulty levels - `backend/data/question_bank.json`) plus 6 alias roles (Backend, Frontend, Data Scientist, AI/NLP, Cloud, Software Engineer) that reuse the closest roles' questions
 - Resume Analyzer with 32 job roles in 8 domains (`backend/data/job_roles.json`), searchable, with a "practise a mock interview for this role" shortcut
-- Easy camera setup in the React app (Turn on camera, live preview, Check my position, clear error help); email is optional and you can log in with username or email
+- Easy camera setup in the React app (Turn on camera, live preview, Check my position, clear error help); an email is required for new accounts and you can log in with username or email
 - Filter by role, question type (technical/behavioral), difficulty, and count
 - **Resume-targeted mode (v5):** questions mentioning skills from the resume-vs-JD analysis are ranked first, missing skills weighted higher
 - After submission: practice topics and learning links for missed concepts (v5)
@@ -98,7 +101,7 @@ Optional, consent-based, fully offline (OpenCV Haar cascades, no model download,
 ### 4.5 Coding Round (v5)
 - 8 Python problems (easy/medium) graded against test cases (`backend/modules/coding.py`)
 - Code runs in a separate process with a time limit, blocked imports/calls and memory limits (Linux/macOS)
-- **Not a hardened sandbox** - set `CODE_EXEC=off` for public deployments (see Section 6)
+- On the public site (`CODE_EXEC=off`) Python runs in the student's browser with Pyodide 0.29.4, never on the server. Those scores can be faked, so they are practice scores. Local runs execute on your own computer
 
 ### 4.6 Accounts, Database & Admin Panel (v5)
 - Registration/login with salted PBKDF2 password hashing (`backend/modules/auth.py`); first account becomes admin
@@ -112,9 +115,24 @@ Optional, consent-based, fully offline (OpenCV Haar cascades, no model download,
 - Score-trend line chart, session history table, CSV export
 - **PDF report export** per session (candidate info, scorecard, per-question breakdown, feedback) via `reportlab`
 
+### 4.8 Classes and scorer check
+- Faculty create a class, share the join code, set assignments with due dates, see each student's best score and download a CSV
+- Students who tick the review box allow faculty to rate their typed answers without names; unticking it deletes the stored answers and ratings
+- After 30 answers have two ratings, the page shows the rank correlation between the scorer and the human raters
+
+### 4.9 Practice tools
+- **Voice Interview:** questions are read aloud, answers are spoken or typed, with one follow-up about a missed idea. Speech typing needs a browser such as Chrome and may use its online speech service
+- **Resume Builder:** Word or PDF download from your own text
+- **Study Plan:** 14 days built from missed concepts, with calendar (.ics) export
+
+### 4.10 Email, administration and safety
+- Password reset by email is optional: set `BREVO_API_KEY` and `MAIL_FROM`. The recovery code works without it. Email addresses are not verified
+- Admin audit log, paged user and question lists, question suggestions from faculty that an admin activates
+- Requests over 8 MB are refused and costly routes are rate limited
+
 ## 5. Tech Stack
 
-- **Frontend/App:** Streamlit (main app) and React.js (second front end, prebuilt in `frontend/web/dist`)
+- **Frontend/App:** React.js (main app, prebuilt in `frontend/web/dist`) and Streamlit (older lite version)
 - **Backend API:** FastAPI + Uvicorn, JWT login (`backend/api/main.py`)
 - **NLP/ML:** scikit-learn (TF-IDF, cosine similarity), textstat (readability)
 - **Computer Vision:** OpenCV 4.x (Haar cascade frontal + profile face detection, offline). `requirements.txt` pins `opencv-python-headless<5` because OpenCV 5.x wheels removed the cascade detector
@@ -133,6 +151,8 @@ Two features are intentionally scoped narrower than their names might suggest - 
 - **Integrity monitoring** uses classical OpenCV Haar cascades (no deep model). It flags face-visibility and head-position problems and, in the React app, browser behaviour (tab switch, paste, full-screen exit). It cannot detect phones, second screens or gaze direction, can be fooled or give false alarms (glasses, lighting, camera angle), and its output is an indicator for a reviewer, not a verdict. In the Streamlit app it works per question (checkpoint photos), not continuously.
 - **Voice Input** uses PocketSphinx, a fully offline speech engine. Its accuracy is moderate and noticeably weaker than cloud engines (Google STT, Whisper) on technical vocabulary - this was measured directly during development (see Section 7). That's why the transcript is always shown as an **editable draft**, not auto-submitted.
 - **Question Timer**: a live JS countdown was deliberately *not* implemented, because Streamlit reruns the entire script on every widget interaction (including every text_area edit), which would silently reset an embedded JS timer on every keystroke - a broken feature that looks like it works until a real demo. Instead, an elapsed-time tracker (server-side, using `time.time()`) shows honest, non-resetting progress against a recommended time budget.
+
+- **Scoring accuracy** has not been validated with enough human ratings. Treat scores as practice feedback.
 
 ## 7. Testing
 
@@ -154,42 +174,19 @@ python backend/tests/run_all.py
 
 ## 8. How to Run
 
+**Windows:** double-click `START.bat`, then open `http://localhost:8000`. The first run installs everything.
+
+**Any system:**
 ```bash
-cd interviewai-pro
 pip install -r requirements.txt
-streamlit run frontend/streamlit/app.py
+uvicorn api.main:app --app-dir backend --port 8000
 ```
 
-**Optional voice answers:** `pip install -r requirements-voice.txt`. This installs
-PocketSphinx, a C extension. On Windows it often fails with a CMake/nmake error unless
-Microsoft C++ Build Tools are installed. If it fails, skip it: the app works fully
-without voice (the voice section just tells the user to type), and every other feature
-is unaffected.
-
-Then open the local URL Streamlit prints (usually `http://localhost:8501`).
-**Register an account first - the first account becomes the administrator.**
-
-**Web app (FastAPI + React):** `uvicorn api.main:app --app-dir backend --port 8000`, then open `http://localhost:8000`. Interactive API docs at `/docs`. Set `JWT_SECRET` for anything beyond local use. Node is not needed (React is prebuilt); to rebuild: `cd web && npm install && npm run build`.
-
-**Run all tests:** `python backend/tests/run_all.py`
-
-**Optional spaCy:** `pip install -r requirements-nlp.txt && python -m spacy download en_core_web_sm`
-
-**Other database:** set `DATABASE_URL` (env var or `.streamlit/secrets.toml`), e.g. `postgresql://user:pass@host:5432/db`, and `pip install psycopg2-binary`.
-
-**Troubleshooting (Windows):**
-- `module 'cv2' has no attribute 'CascadeClassifier'` means OpenCV is installed in a broken or conflicting state (usually several `opencv-*` packages installed together). Fix:
-  ```bash
-  pip uninstall -y opencv-python opencv-contrib-python opencv-python-headless opencv-contrib-python-headless
-  pip install opencv-python-headless
-  python -c "import cv2; print(cv2.__version__, hasattr(cv2, 'CascadeClassifier'))"
-  ```
-  The last line must print a version and `True`. Also make sure no file or folder named `cv2` exists inside the project folder. The app no longer crashes if OpenCV is broken: it hides the camera check and shows a warning, and everything else keeps working.
-- `pocketsphinx` fails to build: skip it (see the optional voice note above).
-
-**Verified vs not verified:** all four Python test files pass, and the real FastAPI server was exercised over HTTP (register, login, interview, PDFs, aptitude, coding, resume, dashboard, admin). Not verified: camera, microphone and audio recording in the React app in a real browser, and the real Sentence-Transformers model.
-
-**Browser note:** `st.camera_input` and `st.audio_input` require the browser to grant camera/microphone permission - on first use, your browser will prompt for this.
+- Streamlit version (older features only): `streamlit run frontend/streamlit/app.py`
+- Tests: `python backend/tests/run_all.py`
+- Rebuild React (needs Node.js 20): `cd frontend/web && npm ci && npm run build`
+- The first account registered becomes the administrator unless `ADMIN_USERNAME` is set
+- Deployment: Render (`render.yaml`) with a PostgreSQL `DATABASE_URL`. See `docs/DEPLOYMENT.md`
 
 ## 9. Project Structure
 ```
@@ -238,45 +235,6 @@ unchanged. The `.bat` files already contain these commands.
 **Rule that keeps it clean:** `backend/modules/` never imports from `api/`, the Streamlit app or the React app. Both
 interfaces only call `modules/services.py` and friends, so a fix in the scoring is fixed in both.
 
-## 10. Changelog
-
-**v2 - Code review fixes:**
-- Fixed `keyword_coverage()` false-positive substring matching ("git" matching inside "digital") - switched to word-boundary regex
-- Trimmed overly aggressive filler-word list that penalized clean technical answers ("things", "right", "stuff")
-- Fixed a Streamlit widget-key collision that could leak a previous session's answers into a new attempt
-- Added defensive file-buffer handling and a clear warning for unreadable (scanned) resumes
-- Added automated test suite (replacing an ad-hoc manual script)
-
-**v3 - Feature expansion:**
-- Added offline integrity check (webcam snapshot, OpenCV Haar cascade face detection)
-- Added offline voice-to-text answers (PocketSphinx), with editable transcript
-- Added PDF report export per interview session (reportlab)
-- Expanded question bank from 21 to 33 questions, added difficulty levels (easy/medium/hard) with a filter
-- Replaced the (silently broken) idea of a live JS countdown with an elapsed-time tracker - see Section 6
-- Full end-to-end flow re-validated with Streamlit's `AppTest` framework, not just a server-up smoke test
-
-**v4 - Public deployment track:**
-- Added a trained "suspicious activity" combiner model as a separate, optional
-  upgrade path - a Colab-runnable notebook (`training/`) that combines pretrained
-  face detection, geometric head-pose estimation, and pretrained phone detection
-  (YOLOv8n) into one classifier trained on the Kaggle OEP dataset. Not required for
-  the current app to function - the live app still uses the simpler, already-working
-  snapshot face-count check in `backend/modules/proctor.py`
-- Added `PRIVACY_PLAN.md` and a real, tested consent gate in `frontend/streamlit/app.py` - camera and
-  microphone widgets are now unreachable until the candidate explicitly opts in,
-  per feature, with plain-language data-handling disclosure
-- Added `DEPLOYMENT.md` for Streamlit Community Cloud, including the data-isolation
-  gap that must be fixed before real multi-user public use (see that doc's warning)
-
-**v5 - Matching the submitted project papers:**
-- Added registration/login, database storage (SQLAlchemy), per-user data isolation, delete-my-data
-- Added Admin Panel (questions, users, job categories, system stats)
-- Added Aptitude Round (30 MCQs) and Coding Round (8 Python problems)
-- Resume analysis now feeds the Mock Interview (resume-targeted question ranking)
-- Added practice topics + learning resources, spaCy-based education detection (optional)
-- Dashboard: strengths/weaknesses across all sessions, recurring missed concepts, aptitude & coding history
-- Replaced the shared JSON history file (which exposed one user's scores to others) with a per-user database
-
 ## Promised vs Implemented
 
 | Promised (form / abstract) | Status | Where |
@@ -301,12 +259,10 @@ interfaces only call `modules/services.py` and friends, so a fix in the scoring 
 
 ## 11. Future Scope
 
-- Make sentence-transformer scoring the default once the real model has been verified (needs a one-time model download)
-- Phone / second-screen / gaze detection with pretrained landmark and object models (needs model downloads), and continuous video in the Streamlit app via `streamlit-webrtc`
-- Upgrade offline STT to a locally-hosted Whisper model for meaningfully better transcription accuracy
-- Verify the optional Sentence-Transformers mode with the real model, and test the React camera/microphone features in real browsers
-- Run the coding round inside a container sandbox so it is safe on a public deployment
-- Public deployment on a managed PostgreSQL database (needs the privacy review in docs/PRIVACY_PLAN.md)
+- Validate the scorer with more human ratings, then compare it with sentence-transformer scoring
+- Verify email addresses at registration
+- More built-in questions and roles
+- Phone and second-screen detection with pretrained models
 
 ## 12. Team
 
@@ -320,104 +276,3 @@ interfaces only call `modules/services.py` and friends, so a fix in the scoring 
 
 **Guide:** Mr. P. Venkateswara Reddy, Associate Professor, Dept. of CSE
 **College:** Visvodaya Institute of Technology & Science (Autonomous), Kavali
-
-
-## Changelog: database and accessibility round
-- **Real databases:** the new tables, the automatic upgrade of an old schema and 12 simultaneous users were tested on **PostgreSQL 16** and **MariaDB 10.11** (feature, resume, API, chaos and integration tests, plus an old-schema PostgreSQL upgrade). To run them yourself: `set TEST_DATABASE_URL=postgresql+psycopg2://user:pass@host/dbname` (use an EMPTY test database: the tests drop its tables), then `python backend/tests/test_api.py`.
-- **Accessibility:** axe-core audit on 11 screens found missing `main` landmarks and heading levels out of order; fixed, now 0 violations (`e2e/` > `npm run a11y`).
-
-## Changelog: hardening round
-- **Found and fixed by stress testing:** three regular expressions (phone number, e-mail, numbers) could freeze the server for 10+ seconds on a long line of digits or dots, and a 5 MB resume made the analysis crawl. They are now linear-time, uploaded text is normalised (size cap, line cap, no endless runs), and a regression test (`test_chaos.py`) keeps it that way.
-- **CSV import** no longer crashes on binary or NUL-byte files and stops cleanly at 500 rows.
-- **Verified:** image bombs (16000 x 16000 PNG), junk audio, 12 MB uploads and a fuzz run of 650 hostile requests over every endpoint give clean 4xx errors, never a crash; 24 users working at the same time on SQLite caused no "database is locked" error; the full suite passes on a clean Python 3.11 install with only `requirements.txt` (no voice packages), and the React app installs, tests and builds from `package-lock.json`.
-
-## Changelog: review round
-- **Privacy fix:** the extracted resume text is no longer stored with a saved analysis (only scores, skills and up to 6 short weak lines for the PDF report). The e2e sample resume is now a fictional person.
-- **Recovery-code attempts are limited inside the auth code** (8 guesses per account per 15 minutes), so the Streamlit app is protected as well as the API.
-- **Error screen:** a crash in one React screen now shows a friendly message with a reload button instead of a white page.
-- Removed unused imports and a global variable hack; checked syntax on Python 3.10, 3.11, 3.12 and 3.13 and ran the whole test suite on Python 3.11 and 3.12; `npm audit` found no known vulnerabilities in the production dependencies.
-
-## Changelog: security and teaching round
-- **Security:** changing or resetting a password now signs out every old login (token version); security headers incl. a Content-Security-Policy (checked in a real browser: no violations, camera preview still works); rate limits are per account (10 logins a minute, 8 recovery guesses per 15 minutes) with a generous per-address limit because a whole college can share one address; `X-Forwarded-For` is trusted only when `TRUST_PROXY=1` (set in render.yaml); DOCX files that unpack to more than 40 MB are refused.
-- **Honest numbers:** interviews submitted with no answers no longer count in readiness or analytics.
-- **ATS parse preview:** shows the text the app really extracted, sections and contact details found, layout warnings (two columns are detected from word positions in PDFs) and the target job's skills highlighted.
-- **Timed Test:** countdown, question palette, mark for review, optional negative marking, automatic submit when time ends, full review. The "TCS/Infosys/Wipro/Cognizant-style" formats only set question count, time and penalty for practice: they are NOT the official patterns. Placement Simulation rounds are timed too.
-- **Faculty role and view:** class progress table, readiness distribution, "needs attention" list, CSV export. Admin > Users > "Make faculty". Progress numbers only.
-- **Follow-up questions** after a mock interview for the concepts you missed.
-- **Scorer validation kit:** `backend/tools/validation/scorer_validation.py` (sheet for human ratings, Spearman correlation report). Nobody has run it yet: do it with 3 teammates and quote the real number.
-- **Browser smoke test** in `e2e/` (real Chrome, fake webcam): see `e2e/README.md`.
-
-## Changelog: advanced features round
-- **Account recovery without e-mail:** a one-time recovery code is shown at registration (only its hash is stored); "Forgot password?" resets with it and issues a new code. Admins can create a temporary password for a user. Signed-in users can make a new code from the dashboard.
-- **Resume history:** every analysis is saved (newest 40 kept) with the score trend, "+N since last time", and a downloadable PDF report. A bullet coach shows weak lines and the pattern to rewrite them (it never invents facts).
-- **Placement readiness** (dashboard): one explainable score from interview practice, resume, aptitude, coding and consistency; parts you have not tried are left out, not counted as zero.
-- **Placement Simulation** (React): aptitude, technical and HR rounds in one flow, weighted 25/45/30, skipped rounds not counted as zero.
-- **Spaced revision** (React): answers scored below 60 come back after 1, 3, then longer intervals; four good reviews in a row graduate the question.
-- **Admin:** CSV import of questions (bad rows are skipped and listed), per-role analytics and hardest questions, temporary password.
-- **Voice:** "Read question aloud" (browser text-to-speech, private) and an opt-in "Dictate (browser)" button. Dictation uses the browser's speech service (Google in Chrome), so it is labelled and off until clicked; the offline recorder stays the default.
-- **Optional AI coach:** off unless the ANTHROPIC_API_KEY environment variable is set; only the text you submit is sent, only when you press the button. The request code is tested with a mock; it has NOT been tested against the live service.
-- **Mobile:** a menu button replaces the long navigation bar on phones. **Telugu hints:** a switch on each page (hints were written by the developer; please proofread).
-- **Safety and ops:** in-memory rate limiting (login/register 30 per minute per address, set RATE_LIMIT=off to disable), rotating log file `backend/data/app.log`, every unexpected error shows only a reference code, `.dockerignore`, ruff lint in CI, a warning when running on Render with SQLite.
-- Not done: login token still lives in browser storage (HttpOnly cookies would need a larger change); `frontend/streamlit/app.py` is still one large file; Revision and Simulation pages exist only in the React app; rate limiting is per server process.
-
-## Changelog: resume analyzer rebuild
-- **Resume score needs no job information.** Upload a resume and get a 0-100 score from 6 explained categories (contact and online presence, sections, skills, content quality, length and readability, education details). Every check says why it matters and how to fix it, like online resume checkers. Job domain, job role and job description are all optional: a pasted description is used first, then the role, then the domain.
-- **Why scores were stuck at 33-39:** the old match score added 40% raw TF-IDF cosine, which is only about 10-25% even for a good resume, so scores could not rise. The match is now 80% skill overlap + 20% calibrated text similarity (a cosine of 0.20 counts as a full text match). Soft skills such as communication are listed separately and no longer count as missing technical skills.
-- **Catalog:** 71 job roles in 14 domains (new: Embedded & IoT, Networking, Enterprise & ERP, Design & Product, Game Development, Blockchain & Web3), 446 skills in 19 categories. Roles that fit the resume are suggested with their match percentage.
-- **PDF fix:** bullets that PDFs export as "(cid:127)" and icon glyphs are cleaned before analysis.
-- **Camera / microphone:** browsers allow them only on https:// or localhost. If the page is opened through a network address such as http://10.0.0.5:8501, the app now shows a clear "not secure" warning. Voice answers need `pip install -r requirements-voice.txt`.
-- Checked in a real headless Chromium with a fake webcam and microphone (React and Streamlit): registration without email, role picker, camera on, position check, monitoring, voice recording, resume upload with a real PDF.
-
-## Changelog: feedback round (after the first run)
-- **Roles:** Resume Analyzer now has 32 job roles in 8 domains (`backend/data/job_roles.json`), searchable, grouped; the skill taxonomy grew to 301 skills in 13 categories (new: Cloud & Infrastructure, Testing & QA, Cyber Security, Mobile Development, Business & Analysis). An old database that still has only the 3 original roles is upgraded automatically; roles an admin added, edited or deleted are never touched.
-- **Interview content:** 4 new roles (Java Developer, DevOps Engineer, Software Tester, Cyber Security Analyst, 9 questions each) and 4 frontend questions; 6 alias roles reuse the closest roles' questions. Questions 61 -> 101. The quality model was retrained (its ~100% cross-validation is on synthetic labels).
-- **Camera:** React app has a "Turn on camera" card on the Mock and Adaptive setup screens (live preview, Check my position, turn off, clear help for blocked / missing / busy camera / non-secure page); monitoring starts automatically. Streamlit shows the camera section on the setup screen with a test photo.
-- **Home:** short welcome, 3-step start guide, feature cards that open pages; long text moved into expanders; navigation grouped as Prepare / Interview / Progress / Admin (React).
-- **Login:** email was already optional in the code; it is now labelled clearly, an email can only be used by one account, and you can log in with username OR email.
-- Microphone recording is one click (no consent checkbox); pressing Record is the consent.
-
-## Changelog: final version
-- Added **continuous integrity monitoring** (camera frames every 5 s, tab switch, paste, full-screen exit), integrity score/risk/timeline, shown in results and in the session PDF (`/api/proctor/frame`, `backend/modules/proctor.py`, `backend/tests/test_proctor.py`).
-- Added **resume improvement tips** (ATS-style rule checks) in both front ends.
-- **Fixed a real bug:** `pip install -r requirements.txt` installed OpenCV 5.x, which has no `CascadeClassifier`, so every camera feature was silently switched off and the camera tests were silently skipped. OpenCV is now pinned `<5`, and the camera tests fail loudly instead of skipping.
-- Bundled a public-domain face photo for tests (`backend/tests/fixtures/face.jpg`) so camera tests do not need extra packages.
-- Crash-proofing round: limits on file, image, audio and text size, friendly messages for every bad input, damaged-database recovery, SQLite WAL for several users at once, global API error handler. Details in `CRASH_PROOF_REPORT.md`; checklist in `TEST_CHECKLIST.md`; tests in `backend/tests/test_robustness.py`.
-- Content round: interview bank 33 -> 61 questions (16 Python, 15 Data Analyst, 15 ML, 15 Full Stack, each role with a behavioral question), aptitude 30 -> 60, coding 8 -> 16. `backend/tests/test_content.py` checks every model answer, every aptitude item and runs a reference solution for every coding problem.
-- Verified the database promise on real PostgreSQL 16 and MariaDB 10.11 (all DB tests pass), added the `pymysql` driver to `requirements.txt`, and verified the spaCy path with the real `en_core_web_sm` model.
-- Education/experience personalisation: the resume analysis now infers a fresher or experienced level (shown to the user) and the targeted mock interview orders easier or harder questions first. Scoring is prepared at start-up, so the first answer is no longer slow. `PAPER_COMPLIANCE.md` now maps both signed papers to the code.
-- Whole-project review: static analysis, a click-through of every Streamlit page, security checks, dependency audit. Fixed the lost camera report on a failed submit, long values breaking PostgreSQL/MySQL, Pillow security advisories and Python 3.10 installation. Tested on Python 3.10, 3.11, 3.12 and 3.13.
-
-## Changelog: base paper round
-- Added the features of the base paper (see `BASE_PAPER_MAPPING.md`): answer tone, coherence, filler words, STAR / emotional-intelligence checks; voice pitch (tone variation); body-language report from camera samples; real-time adaptive interview in React and Streamlit with a learning-pace setting; company insights for 4 company types and 5 named companies with sources; learning path with habits on the dashboard; response delay and pressure timer; saved preferences (feedback detail, learning pace, time limit); a supervised answer-quality model with its training tool (`backend/tools/train_quality_model.py`).
-- New tests: `backend/tests/test_paper_features.py`. New data file: `backend/data/haarcascade_smile.xml`, `backend/data/quality_model.json`.
-- Fixed a flaky coding-round time limit (the CPU limit and the wall-clock limit raced on a busy machine).
-
-## Phase 1 additions
-- **Audit log:** Admin Panel -> Audit log shows role changes, password resets, account deletions and question/category changes (usernames stay in the log after an account is deleted; no passwords or answers are stored).
-- **Paging:** `/api/admin/users?page=N` and `/api/admin/questions?page=N` return 25 per page. Without `page` they return the full list, as before.
-- **Server install:** `requirements-api.txt` (no Streamlit) is used by Render and Docker. `requirements.txt` installs everything.
-- **Scorer validation:** `python backend/tools/validation/scorer_validation.py make`, fill the sheet, then `... report <file.csv>`. No accuracy figure exists until this is done.
-
-## Classes and in-app scorer check (React app)
-- **Run on Windows:** double-click `START.bat`.
-- **Faculty** (role set in Admin Panel -> Users): Classes -> create a class, share the join code, add assignments, see each student's best score.
-- **Students:** Classes -> enter the code. Ticking the review box lets faculty rate their typed answers without seeing names.
-- **Scorer check:** two faculty/admin accounts rate the same answers. After 30 answers have two ratings, the page shows rank correlation between scorer and humans. No CSV needed.
-
-## Tools (React app)
-- **Voice Interview:** 3 questions read aloud; speak or type answers. Speech typing needs a browser that supports it (e.g. Chrome) and may use the browser's online speech service.
-- **Resume Builder:** Word or PDF download from your own text. Draft is saved in the browser.
-- **Study Plan:** 14 days from your missed concepts, with calendar (.ics) export.
-- **Voice follow-up:** after an answer, one follow-up asks about a missed idea. Both replies are scored together for that question.
-- **Question suggestions:** faculty send questions from the Classes page; an admin activates them in Admin Panel -> Questions.
-- **Review consent:** unticking it deletes the stored answer text and its ratings.
-
-## Coding Round on a public server
-With `CODE_EXEC=off` (Render), Python runs in the student's browser with Pyodide 0.29.4, loaded from cdn.jsdelivr.net. The server never executes submitted code, and no API key is needed. Scores saved this way are computed in the browser and can be faked by a determined user, so treat them as practice scores. With server execution on (local runs), behaviour is unchanged.
-
-## Safety limits
-- Requests over 8 MB are refused. Document-building and file-reading routes allow 120 requests a minute per address.
-- Render and Docker install the versions in `requirements-lock.txt`, so a new library release cannot change a deploy by surprise.
-
-## Email (forgot password)
-Optional. Set `BREVO_API_KEY` and `MAIL_FROM` (a sender verified in Brevo). Without them the app works as before and the recovery code is the way to reset. Email addresses are not verified at registration.

@@ -20,8 +20,24 @@ import { Expander } from './components/ui'
 
 // Sidebar groups: Prepare -> Interview -> Progress (-> Admin)
 const GROUPS = [
-  ['Prepare', [['resume', '📄 Resume Analyzer'], ['aptitude', '🧮 Aptitude Round'], ['timed', '⏱️ Timed Test'], ['coding', '💻 Coding Round']]],
-  ['Interview', [['interview', '🎤 Mock Interview'], ['adaptive', '🎯 Adaptive Interview'], ['revision', '🔁 Revision'], ['simulation', '🏁 Placement Simulation']]],
+  [
+    'Prepare',
+    [
+      ['resume', '📄 Resume Analyzer'],
+      ['aptitude', '🧮 Aptitude Round'],
+      ['timed', '⏱️ Timed Test'],
+      ['coding', '💻 Coding Round'],
+    ],
+  ],
+  [
+    'Interview',
+    [
+      ['interview', '🎤 Mock Interview'],
+      ['adaptive', '🎯 Adaptive Interview'],
+      ['revision', '🔁 Revision'],
+      ['simulation', '🏁 Placement Simulation'],
+    ],
+  ],
   ['Progress', [['dashboard', '📊 Progress Dashboard']]],
 ]
 
@@ -44,33 +60,58 @@ function Home({ user, go }) {
         <h2>Welcome, {user.username}! 👋</h2>
         <p>Practise interviews, find your skill gaps and track your progress, all in one place.</p>
         <div className="row">
-          <button className="primary" onClick={() => go('resume')}>📄 Start with my resume</button>
+          <button className="primary" onClick={() => go('resume')}>
+            📄 Start with my resume
+          </button>
           <button onClick={() => go('interview')}>🎤 Go straight to a mock interview</button>
         </div>
       </div>
 
       <h3>Start here in 3 steps</h3>
       <div className="steps">
-        <button className="step" onClick={() => go('resume')}><span className="step-no">1</span><strong>Analyze your resume</strong><span className="muted small">Pick a job role and upload your resume.</span></button>
-        <button className="step" onClick={() => go('interview')}><span className="step-no">2</span><strong>Practise an interview</strong><span className="muted small">Camera and voice are optional.</span></button>
-        <button className="step" onClick={() => go('dashboard')}><span className="step-no">3</span><strong>Check your progress</strong><span className="muted small">See what to improve next.</span></button>
+        <button className="step" onClick={() => go('resume')}>
+          <span className="step-no">1</span>
+          <strong>Analyze your resume</strong>
+          <span className="muted small">Pick a job role and upload your resume.</span>
+        </button>
+        <button className="step" onClick={() => go('interview')}>
+          <span className="step-no">2</span>
+          <strong>Practise an interview</strong>
+          <span className="muted small">Camera and voice are optional.</span>
+        </button>
+        <button className="step" onClick={() => go('dashboard')}>
+          <span className="step-no">3</span>
+          <strong>Check your progress</strong>
+          <span className="muted small">See what to improve next.</span>
+        </button>
       </div>
 
       <h3>Everything you can do</h3>
       <div className="cards-grid">
         {FEATURES.map(([id, icon, title, text]) => (
           <button key={id} className="feature-card" onClick={() => go(id)} aria-label={`Open ${title}`}>
-            <span className="feature-icon">{icon}</span><strong>{title}</strong><span className="muted small">{text}</span>
+            <span className="feature-icon">{icon}</span>
+            <strong>{title}</strong>
+            <span className="muted small">{text}</span>
           </button>
         ))}
       </div>
 
       <Expander title="How are my answers scored?">
-        <p>Each answer is scored on relevance (TF-IDF similarity to a model answer), concept coverage, confidence, clarity and, for voice answers, communication (pace, pauses, volume). The overall score blends these.</p>
-        <p>Resume matching blends skill overlap with TF-IDF text similarity. The scores are practice feedback, not a prediction of a real hiring decision.</p>
+        <p>
+          Each answer is scored on relevance (TF-IDF similarity to a model answer), concept coverage, confidence,
+          clarity and, for voice answers, communication (pace, pauses, volume). The overall score blends these.
+        </p>
+        <p>
+          Resume matching blends skill overlap with TF-IDF text similarity. The scores are practice feedback, not a
+          prediction of a real hiring decision.
+        </p>
       </Expander>
       <Expander title="What does the camera do?">
-        <p>If you turn the camera on, a small picture is analysed every few seconds for eye contact, posture and integrity indicators. Pictures are never stored. The camera is always optional.</p>
+        <p>
+          If you turn the camera on, a small picture is analysed every few seconds for eye contact, posture and
+          integrity indicators. Pictures are never stored. The camera is always optional.
+        </p>
       </Expander>
     </section>
   )
@@ -84,47 +125,100 @@ export default function App() {
   const [navOpen, setNavOpen] = useState(false)
   const [resumeCtx, setResumeCtx] = useState({ analyzed: false, matched: [], missing: [], level: '' })
 
-  const logout = useCallback(() => { setToken(null); setUser(null); setPage('home'); setResumeCtx({ analyzed: false, matched: [], missing: [], level: '' }) }, [])
+  const logout = useCallback(() => {
+    setToken(null)
+    setUser(null)
+    setPage('home')
+    setResumeCtx({ analyzed: false, matched: [], missing: [], level: '' })
+  }, [])
 
   useEffect(() => {
-    if (!getToken()) { setReady(true); return }
-    api.me().then(setUser).catch(() => setToken(null)).finally(() => setReady(true))
+    if (!getToken()) {
+      setReady(true)
+      return
+    }
+    api
+      .me()
+      .then(setUser)
+      .catch(() => setToken(null))
+      .finally(() => setReady(true))
   }, [])
-  useEffect(() => { window.addEventListener('iai-logout', logout); return () => window.removeEventListener('iai-logout', logout) }, [logout])
+  useEffect(() => {
+    window.addEventListener('iai-logout', logout)
+    return () => window.removeEventListener('iai-logout', logout)
+  }, [logout])
 
   if (!ready) return <p className="muted pad">Loading…</p>
-  if (!user) return <Auth onLogin={(u) => { setUser(u); setPage('home') }} />
+  if (!user)
+    return (
+      <Auth
+        onLogin={(u) => {
+          setUser(u)
+          setPage('home')
+        }}
+      />
+    )
 
   const extra = []
-  extra.push(['Tools', [['voice', '🎙️ Voice Interview'], ['builder', '📝 Resume Builder'], ['plan', '🗓️ Study Plan']]])
+  extra.push([
+    'Tools',
+    [
+      ['voice', '🎙️ Voice Interview'],
+      ['builder', '📝 Resume Builder'],
+      ['plan', '🗓️ Study Plan'],
+    ],
+  ])
   extra.push(['Class', [['classes', '🏫 Classes']]])
   if (user.role === 'admin' || user.role === 'faculty') extra.push(['Faculty', [['faculty', '👩‍🏫 Faculty view']]])
   if (user.role === 'admin') extra.push(['Admin', [['admin', '🛠️ Admin Panel']]])
   const groups = [...GROUPS, ...extra]
-  const go = (id) => { setPage(id); setNavOpen(false) }
-  const startInterviewFor = (role) => { setPresetRole(role); setPage('interview') }
+  const go = (id) => {
+    setPage(id)
+    setNavOpen(false)
+  }
+  const startInterviewFor = (role) => {
+    setPresetRole(role)
+    setPage('interview')
+  }
   return (
     <div className="layout">
       <header className="mobilebar">
-        <button type="button" aria-label="Open menu" aria-expanded={navOpen} onClick={() => setNavOpen((v) => !v)}>{navOpen ? '✕ Close' : '☰ Menu'}</button>
+        <button type="button" aria-label="Open menu" aria-expanded={navOpen} onClick={() => setNavOpen((v) => !v)}>
+          {navOpen ? '✕ Close' : '☰ Menu'}
+        </button>
         <strong>🎯 InterviewAI Pro</strong>
       </header>
       <nav className={navOpen ? 'sidebar open' : 'sidebar'} aria-label="Main">
         <h1>🎯 InterviewAI Pro</h1>
-        <p className="muted small">👤 <strong>{user.username}</strong> ({user.role})</p>
-        <button className={page === 'home' ? 'nav on' : 'nav'} onClick={() => go('home')}>🏠 Home</button>
+        <p className="muted small">
+          👤 <strong>{user.username}</strong> ({user.role})
+        </p>
+        <button className={page === 'home' ? 'nav on' : 'nav'} onClick={() => go('home')}>
+          🏠 Home
+        </button>
         {groups.map(([label, items]) => (
           <div key={label} className="nav-group" role="group" aria-label={label}>
             <div className="nav-group-label">{label}</div>
-            {items.map(([id, text]) => <button key={id} className={page === id ? 'nav on' : 'nav'} onClick={() => go(id)}>{text}</button>)}
+            {items.map(([id, text]) => (
+              <button key={id} className={page === id ? 'nav on' : 'nav'} onClick={() => go(id)}>
+                {text}
+              </button>
+            ))}
           </div>
         ))}
-        <button className="nav" onClick={logout}>Logout</button>
+        <button className="nav" onClick={logout}>
+          Logout
+        </button>
       </nav>
       <main>
         {['home', 'interview', 'adaptive', 'aptitude', 'coding'].includes(page) ? <HintBox page={page} /> : null}
         {page === 'home' && <Home user={user} go={go} />}
-        {page === 'resume' && <Resume onStartInterview={startInterviewFor} onAnalyzed={(matched, missing, level) => setResumeCtx({ analyzed: true, matched, missing, level })} />}
+        {page === 'resume' && (
+          <Resume
+            onStartInterview={startInterviewFor}
+            onAnalyzed={(matched, missing, level) => setResumeCtx({ analyzed: true, matched, missing, level })}
+          />
+        )}
         {page === 'adaptive' && <Adaptive resumeCtx={resumeCtx} presetRole={presetRole} />}
         {page === 'interview' && <Interview resumeCtx={resumeCtx} presetRole={presetRole} />}
         {page === 'aptitude' && <Aptitude />}

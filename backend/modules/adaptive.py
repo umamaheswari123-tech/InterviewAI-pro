@@ -14,11 +14,12 @@ How it works (simple enough to explain in a viva):
     adaptive_step(...)  -> next question, ability level and the reason.
     learning_path(...)  -> level, trend, habits, weak areas and next steps from past sessions.
 """
+
 import math
 import random
 
 DIFFICULTY_B = {"easy": -1.0, "medium": 0.0, "hard": 1.0}
-PACE_K = {"gentle": 0.4, "standard": 0.6, "fast": 0.85}      # how quickly the level moves after each answer
+PACE_K = {"gentle": 0.4, "standard": 0.6, "fast": 0.85}  # how quickly the level moves after each answer
 THETA_MIN, THETA_MAX = -2.0, 2.0
 
 
@@ -61,8 +62,7 @@ def choose_next(pool, asked_ids, theta, weak_skills=None, history=None, rng=None
     history = history or []
     recent_types = [h["type"] for h in history[-3:]]
     last = history[-1] if history else None
-    want_behavioral = (last is not None and last["type"] == "technical" and last["score"] >= 75
-                       and "behavioral" not in recent_types)
+    want_behavioral = last is not None and last["type"] == "technical" and last["score"] >= 75 and "behavioral" not in recent_types
     typed = [q for q in candidates if q.get("type") == "behavioral"] if want_behavioral else []
     pool2 = typed or candidates
 
@@ -92,8 +92,7 @@ def choose_next(pool, asked_ids, theta, weak_skills=None, history=None, rng=None
 
 
 def public_question(q):
-    return {"id": q["id"], "role": q.get("role"), "type": q.get("type"), "difficulty": q.get("difficulty"),
-            "question": q["question"]}
+    return {"id": q["id"], "role": q.get("role"), "type": q.get("type"), "difficulty": q.get("difficulty"), "question": q["question"]}
 
 
 def adaptive_step(pool, answers, total, evaluate, find_question, theta0=0.0, weights=None, rng=None, pace="standard"):
@@ -115,21 +114,43 @@ def adaptive_step(pool, answers, total, evaluate, find_question, theta0=0.0, wei
         ev = evaluate(q, a.get("answer", ""), a.get("speech"))
         evaluations.append(ev)
         theta = update_ability(theta, q.get("difficulty", "medium"), ev["overall_score"], k)
-        history.append({"id": q["id"], "type": q.get("type", "technical"), "difficulty": q.get("difficulty", "medium"),
-                        "score": ev["overall_score"], "missed": ev.get("missed_keywords", [])})
-        trail.append({"id": q["id"], "difficulty": q.get("difficulty", "medium"), "score": ev["overall_score"],
-                      "theta_after": round(theta, 2)})
+        history.append(
+            {
+                "id": q["id"],
+                "type": q.get("type", "technical"),
+                "difficulty": q.get("difficulty", "medium"),
+                "score": ev["overall_score"],
+                "missed": ev.get("missed_keywords", []),
+            }
+        )
+        trail.append(
+            {"id": q["id"], "difficulty": q.get("difficulty", "medium"), "score": ev["overall_score"], "theta_after": round(theta, 2)}
+        )
     finished = len(answers) >= total
-    nxt, reason = (None, "Interview complete.") if finished else choose_next(
-        pool, [a["id"] for a in answers], theta,
-        weak_skills=[w for h in history[-2:] for w in h["missed"]],
-        history=history, rng=rng, weights=weights)
+    nxt, reason = (
+        (None, "Interview complete.")
+        if finished
+        else choose_next(
+            pool,
+            [a["id"] for a in answers],
+            theta,
+            weak_skills=[w for h in history[-2:] for w in h["missed"]],
+            history=history,
+            rng=rng,
+            weights=weights,
+        )
+    )
     if nxt is None and not finished:
         finished = True
     return {
-        "finished": finished, "theta": round(theta, 2), "level": level_name(theta),
-        "next_difficulty": target_difficulty(theta), "trail": trail, "evaluations": evaluations,
-        "next_question": public_question(nxt) if nxt else None, "reason": reason,
+        "finished": finished,
+        "theta": round(theta, 2),
+        "level": level_name(theta),
+        "next_difficulty": target_difficulty(theta),
+        "trail": trail,
+        "evaluations": evaluations,
+        "next_question": public_question(nxt) if nxt else None,
+        "reason": reason,
     }
 
 
@@ -178,8 +199,12 @@ def learning_path(sessions, find_question):
         trend = "improving" if scores[-1] - scores[0] >= 3 else "declining" if scores[-1] - scores[0] <= -3 else "steady"
     else:
         trend = "just started"
-    dims = {"Relevance": "avg_relevance", "Keyword Coverage": "avg_keyword_coverage",
-            "Confidence": "avg_confidence", "Clarity": "avg_clarity"}
+    dims = {
+        "Relevance": "avg_relevance",
+        "Keyword Coverage": "avg_keyword_coverage",
+        "Confidence": "avg_confidence",
+        "Clarity": "avg_clarity",
+    }
     avg = {label: sum(s["summary"][k] for s in sessions) / len(sessions) for label, k in dims.items()}
     weakest = min(avg, key=avg.get)
     topics = [t for t, _c in sorted(weak_count.items(), key=lambda kv: -kv[1])[:5]]
@@ -195,11 +220,18 @@ def learning_path(sessions, find_question):
     if topics:
         steps.append("Revise these concepts you missed most often: " + ", ".join(topics) + ".")
     if habits["filler_per_100_words"] is not None and habits["filler_per_100_words"] >= 3:
-        steps.append(f"Filler words: about {habits['filler_per_100_words']} per 100 words across your answers. Pause silently instead of saying um or like.")
+        steps.append(
+            f"Filler words: about {habits['filler_per_100_words']} per 100 words across your answers. Pause silently instead of saying um or like."
+        )
     if habits["avg_response_delay_s"] is not None and habits["avg_response_delay_s"] > 15:
-        steps.append(f"You take about {habits['avg_response_delay_s']:.0f} seconds to start answering. Practise opening with the main point within 5-10 seconds.")
+        steps.append(
+            f"You take about {habits['avg_response_delay_s']:.0f} seconds to start answering. Practise opening with the main point within 5-10 seconds."
+        )
     if habits["avg_star_parts"] is not None and habits["avg_star_parts"] < 3:
-        steps.append("Your behavioral answers cover about %.1f of the 4 STAR parts. Add Situation, Task, Action and Result." % habits["avg_star_parts"])
+        steps.append(
+            "Your behavioral answers cover about %.1f of the 4 STAR parts. Add Situation, Task, Action and Result."
+            % habits["avg_star_parts"]
+        )
     if habits["voice_tone"].get("monotone", 0) > sum(habits["voice_tone"].values()) / 2:
         steps.append("Your voice is often monotone. Vary your pitch on key words.")
     steps.append(f"Next practice level: {rec}. Use the adaptive interview so the questions follow your level.")
@@ -208,9 +240,16 @@ def learning_path(sessions, find_question):
     elif trend == "improving":
         steps.append("Your scores are rising. Try a harder role or add behavioral questions.")
     return {
-        "has_data": True, "level": level_name(theta), "ability": round(theta, 2), "trend": trend,
-        "sessions": len(sessions), "latest_score": scores[-1], "best_score": max(scores),
-        "weakest_dimension": weakest, "weak_topics": topics, "recommended_difficulty": rec,
+        "has_data": True,
+        "level": level_name(theta),
+        "ability": round(theta, 2),
+        "trend": trend,
+        "sessions": len(sessions),
+        "latest_score": scores[-1],
+        "best_score": max(scores),
+        "weakest_dimension": weakest,
+        "weak_topics": topics,
+        "recommended_difficulty": rec,
         "habits": habits,
         "average_by_difficulty": {k: round(sum(v) / len(v), 1) for k, v in by_difficulty.items() if v},
         "next_steps": steps,

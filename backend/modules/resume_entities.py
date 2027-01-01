@@ -15,6 +15,7 @@ import re
 
 try:
     import spacy
+
     _NLP = spacy.load("en_core_web_sm", disable=["lemmatizer"])
     SPACY_AVAILABLE = True
 except Exception:
@@ -24,13 +25,16 @@ except Exception:
 _DEGREE_RE = re.compile(
     r"\b(B\.?\s?Tech|M\.?\s?Tech|B\.?\s?E\.?|M\.?\s?E\.?|B\.?\s?Sc|M\.?\s?Sc|BCA|MCA|MBA|"
     r"Ph\.?\s?D|Bachelor(?:'s)? of [A-Za-z ]{3,30}|Master(?:'s)? of [A-Za-z ]{3,30}|"
-    r"Intermediate|Diploma|SSC|HSC)\b", re.IGNORECASE)
+    r"Intermediate|Diploma|SSC|HSC)\b",
+    re.IGNORECASE,
+)
 _CGPA_RE = re.compile(r"\b(?:CGPA|GPA)\s*[:\-]?\s*(\d{1,2}(?:\.\d{1,2})?)", re.IGNORECASE)
 _PERCENT_RE = re.compile(r"\b(\d{2}(?:\.\d{1,2})?)\s*%")
 _YEAR_RE = re.compile(r"\b(20[0-4]\d|19[89]\d)\b")
 _ORG_FALLBACK_RE = re.compile(
     r"\b([A-Z][A-Za-z&.]+(?:\s+[A-Z][A-Za-z&.]+){0,5}\s+"
-    r"(?:Institute|University|College|School|Technologies|Solutions|Systems|Labs|Pvt|Ltd|Inc))\b")
+    r"(?:Institute|University|College|School|Technologies|Solutions|Systems|Labs|Pvt|Ltd|Inc))\b"
+)
 
 
 def _dedupe(seq, limit=8):
@@ -54,7 +58,7 @@ def _clean(items, bad_pattern=None):
         x = re.sub(r"\s+", " ", x).strip(" ,.-|")
         if len(x) < 4 or (x.isupper() and len(x) < 6):
             continue
-        if _DEGREE_RE.fullmatch(x):          # the spaCy model sometimes tags "B.Tech" as an organisation
+        if _DEGREE_RE.fullmatch(x):  # the spaCy model sometimes tags "B.Tech" as an organisation
             continue
         if bad_pattern and bad_pattern.search(x):
             continue

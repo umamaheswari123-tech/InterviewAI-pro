@@ -73,6 +73,7 @@ MAX_TEXT_CHARS = 60000
 
 def _pdf_text(data):
     import pdfplumber
+
     parts = []
     with pdfplumber.open(io.BytesIO(data)) as pdf:
         for page in pdf.pages[:MAX_PDF_PAGES]:
@@ -85,6 +86,7 @@ def pdf_layout_hint(data):
     table, which many parsers read mixed together. Returns None if it cannot be measured."""
     try:
         import pdfplumber
+
         wide = total = 0
         with pdfplumber.open(io.BytesIO(data)) as pdf:
             for page in pdf.pages[:MAX_PDF_PAGES]:
@@ -107,7 +109,7 @@ def clean_pdf_text(text):
     """PDFs made by Word, Canva or Google Docs often give bullets as '(cid:127)' and private-use symbols
     (icons next to phone / email). Turn bullets into a real bullet character and drop the icon noise."""
     text = re.sub(r"\(cid:\d+\)", "\u2022", text or "")
-    text = re.sub(r"[\ue000-\uf8ff\uf000-\uf0ff]", " ", text)           # private-use icon glyphs
+    text = re.sub(r"[\ue000-\uf8ff\uf000-\uf0ff]", " ", text)  # private-use icon glyphs
     return text
 
 
@@ -117,6 +119,7 @@ MAX_DOCX_UNPACKED = 40 * 1024 * 1024
 def _check_docx_size(data):
     """A DOCX is a zip file: refuse one that would unpack to something huge (a 'zip bomb')."""
     import zipfile
+
     try:
         with zipfile.ZipFile(io.BytesIO(data)) as z:
             if sum(i.file_size for i in z.infolist()) > MAX_DOCX_UNPACKED or len(z.infolist()) > 2000:
@@ -128,6 +131,7 @@ def _check_docx_size(data):
 def _docx_text(data):
     _check_docx_size(data)
     import docx
+
     document = docx.Document(io.BytesIO(data))
     parts = [p.text for p in document.paragraphs]
     for table in document.tables:
@@ -151,8 +155,8 @@ def normalize_text(text):
     the same character ('--------'), no endless lines, and a hard size limit (a real resume is about 5,000 characters)."""
     text = (text or "").replace("\x00", " ")[:MAX_TEXT_CHARS]
     text = re.sub(r"[ \t\u00a0]+", " ", text)
-    text = re.sub(r"([^\w\s])\1{9,}", r"\1" * 9, text)        # long runs of one symbol
-    text = re.sub(r"(\d)\1{14,}", r"\1" * 14, text)            # long runs of one digit
+    text = re.sub(r"([^\w\s])\1{9,}", r"\1" * 9, text)  # long runs of one symbol
+    text = re.sub(r"(\d)\1{14,}", r"\1" * 14, text)  # long runs of one digit
     return "\n".join(ln[:1500] for ln in text.split("\n")).strip()
 
 
@@ -175,8 +179,9 @@ def extract_text(file, filename):
             text = _txt_text(data)
     except Exception:
         # corrupt, password protected or not really a PDF/DOCX
-        raise ValueError("This file could not be read. It may be corrupt or password protected. "
-                         "Please export your resume again as a normal PDF or DOCX.")
+        raise ValueError(
+            "This file could not be read. It may be corrupt or password protected. Please export your resume again as a normal PDF or DOCX."
+        )
     return normalize_text(text)
 
 
@@ -205,8 +210,7 @@ def _compile(all_skills_key):
                 pats.append(re.compile(_LIST_CONTEXT.format(tok=re.escape(tok)), re.M))
         elif skill in CASE_SENSITIVE:
             # capitalised tool name, and not used as a verb ("Excel in teamwork", "excel at ...")
-            pats.append(re.compile(left + re.escape(CASE_SENSITIVE[skill]) + right
-                                   + r"(?!\s+(?:in|at|as|with|to|your|their|the|a|an)\b)"))
+            pats.append(re.compile(left + re.escape(CASE_SENSITIVE[skill]) + right + r"(?!\s+(?:in|at|as|with|to|your|their|the|a|an)\b)"))
         else:
             pats.append(re.compile(left + _flex(skill) + right, re.I))
         table[skill] = pats
@@ -222,7 +226,7 @@ def extract_skills(text, all_skills):
     """Return the canonical skills from `all_skills` that appear in `text` (word-boundary match)."""
     if not text or not all_skills:
         return []
-    text = re.sub(r"\s{2,}", " ", text[:MAX_TEXT_CHARS])      # long runs of blanks make the skill patterns crawl
+    text = re.sub(r"\s{2,}", " ", text[:MAX_TEXT_CHARS])  # long runs of blanks make the skill patterns crawl
     table = _compile(tuple(all_skills))
     found = []
     for skill, pats in table.items():

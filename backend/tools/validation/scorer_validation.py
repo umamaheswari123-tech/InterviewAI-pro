@@ -8,6 +8,7 @@ Steps (about 1 hour with 3 teammates):
  3. Two other people rate every answer from 1 (very poor) to 5 (excellent) in rater1 / rater2, without seeing the scorer's output.
  4. `report` computes: agreement between the two raters, and the rank correlation (Spearman) between the human average and the scorer.
 It reports what it finds, good or bad. With few answers the result is only a rough indication."""
+
 import csv
 import os
 import random
@@ -26,7 +27,7 @@ def ranks(xs):
         while j + 1 < len(order) and xs[order[j + 1]] == xs[order[i]]:
             j += 1
         for k in range(i, j + 1):
-            r[order[k]] = (i + j) / 2 + 1          # tied values share the average rank
+            r[order[k]] = (i + j) / 2 + 1  # tied values share the average rank
         i = j + 1
     return r
 
@@ -45,6 +46,7 @@ def spearman(a, b):
 
 def make(path="validation_sheet.csv", n=60):
     from modules.interview_engine import _load_bank
+
     bank = [q for q in _load_bank() if q["type"] == "technical"]
     random.seed(7)
     qs = random.sample(bank, min(n, len(bank)))
@@ -58,6 +60,7 @@ def make(path="validation_sheet.csv", n=60):
 
 def report(path):
     from modules.interview_engine import _load_bank, evaluate_answer
+
     bank = {q["id"]: q for q in _load_bank()}
     rows = []
     with open(path, newline="", encoding="utf-8") as f:

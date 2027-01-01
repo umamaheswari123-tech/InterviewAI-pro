@@ -11,16 +11,26 @@ export function useCountdown(seconds, onEnd, resetKey = 0, running = true) {
   const endRef = useRef(onEnd)
   const firedRef = useRef(false)
   endRef.current = onEnd
-  useEffect(() => { setLeft(seconds); firedRef.current = false }, [seconds, resetKey])
+  useEffect(() => {
+    setLeft(seconds)
+    firedRef.current = false
+  }, [seconds, resetKey])
   useEffect(() => {
     if (!running) return undefined
-    const t = setInterval(() => setLeft((v) => {
-      if (v <= 1) {
-        if (!firedRef.current) { firedRef.current = true; setTimeout(() => endRef.current && endRef.current(), 0) }
-        return 0
-      }
-      return v - 1
-    }), 1000)
+    const t = setInterval(
+      () =>
+        setLeft((v) => {
+          if (v <= 1) {
+            if (!firedRef.current) {
+              firedRef.current = true
+              setTimeout(() => endRef.current && endRef.current(), 0)
+            }
+            return 0
+          }
+          return v - 1
+        }),
+      1000,
+    )
     return () => clearInterval(t)
   }, [running, resetKey, seconds])
   return left

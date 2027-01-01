@@ -1,8 +1,9 @@
 """Refuse oversized requests before they fill the server's memory."""
+
 from starlette.exceptions import HTTPException
 from starlette.responses import JSONResponse
 
-MAX_BODY = 8 * 1024 * 1024       # a little above the largest allowed upload (6 MB)
+MAX_BODY = 8 * 1024 * 1024  # a little above the largest allowed upload (6 MB)
 MESSAGE = "That request is too large."
 
 
@@ -22,7 +23,7 @@ class BodyLimit:
             nonlocal seen
             message = await receive()
             seen += len(message.get("body", b""))
-            if seen > self.limit:                   # no or wrong Content-Length
+            if seen > self.limit:  # no or wrong Content-Length
                 raise HTTPException(413, MESSAGE)
             return message
 

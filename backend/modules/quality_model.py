@@ -11,6 +11,7 @@ off-topic, too short, vague and hedged answers = weak), so this is weak supervis
 accuracy measures how well it separates those cases, not how a human interviewer would grade real answers.
 To make it learn from more data, add questions in the admin panel and run the training tool again.
 """
+
 import json
 import math
 import os

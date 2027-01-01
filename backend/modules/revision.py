@@ -3,6 +3,7 @@
 A question scored below WEAK_BELOW enters the queue and comes back after 1 day. Each good review
 (75+) pushes the next review further away (1, 3, then interval x ease days); four good reviews in a
 row graduate the question out of the queue. A bad review resets it to 1 day."""
+
 from datetime import datetime, timedelta
 
 from modules import db
@@ -39,8 +40,9 @@ def review(user_id, question_id, role, score, now=None):
         interval = max(1, interval)
     else:
         reps, interval, ease = 0, 1, max(1.3, ease - 0.2)
-    db.revision_save(user_id, question_id, role or item["role"], (now + timedelta(days=interval)).strftime(FMT),
-                     interval, ease, reps, score)
+    db.revision_save(
+        user_id, question_id, role or item["role"], (now + timedelta(days=interval)).strftime(FMT), interval, ease, reps, score
+    )
     return {"status": "scheduled", "next_in_days": interval}
 
 
@@ -49,7 +51,7 @@ def enqueue(user_id, questions, evaluations):
     for q, ev in zip(questions, evaluations):
         try:
             review(user_id, q["id"], q.get("role", ""), ev.get("overall_score", 0))
-        except Exception:                       # revision must never break an interview submit
+        except Exception:  # revision must never break an interview submit
             pass
 
 

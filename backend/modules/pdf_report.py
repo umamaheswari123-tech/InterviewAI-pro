@@ -21,9 +21,15 @@ def _p(text, style):
 
 def generate_session_pdf(role, summary, evaluations):
     buf = io.BytesIO()
-    doc = SimpleDocTemplate(buf, pagesize=A4, leftMargin=2 * cm, rightMargin=2 * cm,
-                            topMargin=2 * cm, bottomMargin=2 * cm,
-                            title="InterviewAI Pro - Session Report")
+    doc = SimpleDocTemplate(
+        buf,
+        pagesize=A4,
+        leftMargin=2 * cm,
+        rightMargin=2 * cm,
+        topMargin=2 * cm,
+        bottomMargin=2 * cm,
+        title="InterviewAI Pro - Session Report",
+    )
     base = getSampleStyleSheet()
     title = ParagraphStyle("t", parent=base["Title"], fontSize=20, spaceAfter=6)
     h2 = ParagraphStyle("h2", parent=base["Heading2"], spaceBefore=12, spaceAfter=4)
@@ -38,30 +44,48 @@ def generate_session_pdf(role, summary, evaluations):
         _p("Scorecard", h2),
     ]
 
-    rows = [["Overall", "Relevance", "Keyword coverage", "Confidence", "Clarity"],
-            [f"{summary['avg_overall_score']}%", f"{summary['avg_relevance']}%",
-             f"{summary['avg_keyword_coverage']}%", f"{summary['avg_confidence']}%",
-             f"{summary['avg_clarity']}%"]]
+    rows = [
+        ["Overall", "Relevance", "Keyword coverage", "Confidence", "Clarity"],
+        [
+            f"{summary['avg_overall_score']}%",
+            f"{summary['avg_relevance']}%",
+            f"{summary['avg_keyword_coverage']}%",
+            f"{summary['avg_confidence']}%",
+            f"{summary['avg_clarity']}%",
+        ],
+    ]
     table = Table(rows, hAlign="LEFT")
-    table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1f4e79")),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("ALIGN", (0, 0), (-1, -1), "CENTER"),
-        ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
-        ("TOPPADDING", (0, 0), (-1, -1), 6), ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
-    ]))
-    story += [table, Spacer(1, 6),
-              _p(f"Strongest: {summary['strongest_question']} ({summary['strongest_score']}%)", body),
-              _p(f"Needs work: {summary['weakest_question']} ({summary['weakest_score']}%)", body),
-              _p("Question-by-question breakdown", h2)]
+    table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1f4e79")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                ("TOPPADDING", (0, 0), (-1, -1), 6),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+            ]
+        )
+    )
+    story += [
+        table,
+        Spacer(1, 6),
+        _p(f"Strongest: {summary['strongest_question']} ({summary['strongest_score']}%)", body),
+        _p(f"Needs work: {summary['weakest_question']} ({summary['weakest_score']}%)", body),
+        _p("Question-by-question breakdown", h2),
+    ]
 
     for i, ev in enumerate(evaluations, start=1):
         story.append(_p(f"Q{i}. {ev['question']}", ParagraphStyle("q", parent=body, fontName="Helvetica-Bold")))
-        story.append(_p(
-            f"Overall {ev['overall_score']}%  |  Relevance {ev['relevance_score']}%  |  "
-            f"Coverage {ev['keyword_coverage']}%  |  Confidence {ev['confidence_score']}%  |  "
-            f"Clarity {ev['clarity_score']}%", small))
+        story.append(
+            _p(
+                f"Overall {ev['overall_score']}%  |  Relevance {ev['relevance_score']}%  |  "
+                f"Coverage {ev['keyword_coverage']}%  |  Confidence {ev['confidence_score']}%  |  "
+                f"Clarity {ev['clarity_score']}%",
+                small,
+            )
+        )
         if ev.get("matched_keywords"):
             story.append(_p("Covered: " + ", ".join(ev["matched_keywords"]), small))
         if ev.get("missed_keywords"):
@@ -71,15 +95,25 @@ def generate_session_pdf(role, summary, evaluations):
         story.append(Spacer(1, 8))
 
     story.append(Spacer(1, 6))
-    story.append(_p("Scores are explainable proxies produced offline (TF-IDF similarity, concept coverage, "
-                    "filler/hedge detection, readability). They are practice feedback, not a hiring decision.", small))
+    story.append(
+        _p(
+            "Scores are explainable proxies produced offline (TF-IDF similarity, concept coverage, "
+            "filler/hedge detection, readability). They are practice feedback, not a hiring decision.",
+            small,
+        )
+    )
     integ = summary.get("integrity")
     if integ:
         if integ.get("monitored"):
-            story += [_p("Integrity monitoring", h2),
-                      _p(f"Integrity score: {integ['score']}/100 (risk: {integ['risk']}). "
-                         f"{integ['frames_checked']} camera frames checked, "
-                         f"{integ['incident_count']} incident(s).", body)]
+            story += [
+                _p("Integrity monitoring", h2),
+                _p(
+                    f"Integrity score: {integ['score']}/100 (risk: {integ['risk']}). "
+                    f"{integ['frames_checked']} camera frames checked, "
+                    f"{integ['incident_count']} incident(s).",
+                    body,
+                ),
+            ]
             for k, v in integ.get("counts", {}).items():
                 story.append(_p(f"- {v['label']}: {v['incidents']}", small))
             story.append(_p(integ.get("message", ""), small))
@@ -89,9 +123,14 @@ def generate_session_pdf(role, summary, evaluations):
     if bl:
         story.append(_p("Non-verbal (body language) summary", h2))
         if bl.get("available"):
-            story.append(_p(f"Non-verbal score: {bl['non_verbal_score']}/100 from {bl['samples']} camera samples. "
-                            f"Screen contact {bl['eye_contact_pct']}%, posture {bl['posture_label']}, "
-                            f"movement {bl['movement_label']}, smile detected in {bl['smile_pct']}% of samples.", body))
+            story.append(
+                _p(
+                    f"Non-verbal score: {bl['non_verbal_score']}/100 from {bl['samples']} camera samples. "
+                    f"Screen contact {bl['eye_contact_pct']}%, posture {bl['posture_label']}, "
+                    f"movement {bl['movement_label']}, smile detected in {bl['smile_pct']}% of samples.",
+                    body,
+                )
+            )
             for tip in bl["tips"]:
                 story.append(_p("- " + tip, small))
             story.append(_p(bl["note"], small))
@@ -107,6 +146,7 @@ def generate_session_pdf(role, summary, evaluations):
 def _chart_png(series, title, ylabel="Score (%)", labels=None):
     """Return PNG bytes of a line chart. `series` = {name: [values]}."""
     import matplotlib
+
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
@@ -135,8 +175,15 @@ def generate_progress_pdf(username, sessions, aptitude_results):
     from reportlab.platypus import Image
 
     buf = io.BytesIO()
-    doc = SimpleDocTemplate(buf, pagesize=A4, leftMargin=2 * cm, rightMargin=2 * cm,
-                            topMargin=2 * cm, bottomMargin=2 * cm, title="InterviewAI Pro - Progress Report")
+    doc = SimpleDocTemplate(
+        buf,
+        pagesize=A4,
+        leftMargin=2 * cm,
+        rightMargin=2 * cm,
+        topMargin=2 * cm,
+        bottomMargin=2 * cm,
+        title="InterviewAI Pro - Progress Report",
+    )
     base = getSampleStyleSheet()
     title = ParagraphStyle("t", parent=base["Title"], fontSize=20, spaceAfter=6)
     h2 = ParagraphStyle("h2", parent=base["Heading2"], spaceBefore=12, spaceAfter=4)
@@ -145,16 +192,27 @@ def generate_progress_pdf(username, sessions, aptitude_results):
 
     def grid(rows, header_bg="#1f4e79"):
         t = Table(rows, hAlign="LEFT", repeatRows=1)
-        t.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(header_bg)),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white), ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 8), ("GRID", (0, 0), (-1, -1), 0.4, colors.grey),
-            ("TOPPADDING", (0, 0), (-1, -1), 3), ("BOTTOMPADDING", (0, 0), (-1, -1), 3)]))
+        t.setStyle(
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor(header_bg)),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+                    ("GRID", (0, 0), (-1, -1), 0.4, colors.grey),
+                    ("TOPPADDING", (0, 0), (-1, -1), 3),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+                ]
+            )
+        )
         return t
 
-    story = [_p("InterviewAI Pro - Progress Report", title),
-             _p(f"Candidate account: {username}", body),
-             _p(f"Generated: {datetime.now().strftime('%Y-%m-%d %H:%M')}", small), Spacer(1, 8)]
+    story = [
+        _p("InterviewAI Pro - Progress Report", title),
+        _p(f"Candidate account: {username}", body),
+        _p(f"Generated: {datetime.now().strftime('%Y-%m-%d %H:%M')}", small),
+        Spacer(1, 8),
+    ]
 
     if not sessions and not aptitude_results:
         story.append(_p("No sessions recorded yet.", body))
@@ -164,17 +222,45 @@ def generate_progress_pdf(username, sessions, aptitude_results):
     if sessions:
         s = [x["summary"] for x in sessions]
         story.append(_p("Mock interview progress", h2))
-        story.append(_p(f"{len(sessions)} session(s). Latest overall score: {s[-1]['avg_overall_score']}%. "
-                        f"Average overall score: {round(sum(i['avg_overall_score'] for i in s) / len(s), 1)}%.", body))
-        story.append(Image(io.BytesIO(_chart_png({
-            "Overall": [i["avg_overall_score"] for i in s], "Relevance": [i["avg_relevance"] for i in s],
-            "Confidence": [i["avg_confidence"] for i in s], "Clarity": [i["avg_clarity"] for i in s]},
-            "Interview score trend")), width=16 * cm, height=7.3 * cm))
+        story.append(
+            _p(
+                f"{len(sessions)} session(s). Latest overall score: {s[-1]['avg_overall_score']}%. "
+                f"Average overall score: {round(sum(i['avg_overall_score'] for i in s) / len(s), 1)}%.",
+                body,
+            )
+        )
+        story.append(
+            Image(
+                io.BytesIO(
+                    _chart_png(
+                        {
+                            "Overall": [i["avg_overall_score"] for i in s],
+                            "Relevance": [i["avg_relevance"] for i in s],
+                            "Confidence": [i["avg_confidence"] for i in s],
+                            "Clarity": [i["avg_clarity"] for i in s],
+                        },
+                        "Interview score trend",
+                    )
+                ),
+                width=16 * cm,
+                height=7.3 * cm,
+            )
+        )
         rows = [["#", "Date", "Role", "Overall", "Relevance", "Coverage", "Confidence", "Clarity"]]
         for n, x in enumerate(sessions, start=1):
             m = x["summary"]
-            rows.append([n, x["timestamp"], x["role"][:24], f"{m['avg_overall_score']}%", f"{m['avg_relevance']}%",
-                         f"{m['avg_keyword_coverage']}%", f"{m['avg_confidence']}%", f"{m['avg_clarity']}%"])
+            rows.append(
+                [
+                    n,
+                    x["timestamp"],
+                    x["role"][:24],
+                    f"{m['avg_overall_score']}%",
+                    f"{m['avg_relevance']}%",
+                    f"{m['avg_keyword_coverage']}%",
+                    f"{m['avg_confidence']}%",
+                    f"{m['avg_clarity']}%",
+                ]
+            )
         story.append(grid(rows))
         missed = Counter()
         for x in sessions:
@@ -187,8 +273,13 @@ def generate_progress_pdf(username, sessions, aptitude_results):
 
     if aptitude_results:
         story.append(_p("Aptitude and coding results", h2))
-        story.append(Image(io.BytesIO(_chart_png({"Score": [a["percent"] for a in aptitude_results]},
-                                                  "Aptitude / coding score trend")), width=16 * cm, height=7.3 * cm))
+        story.append(
+            Image(
+                io.BytesIO(_chart_png({"Score": [a["percent"] for a in aptitude_results]}, "Aptitude / coding score trend")),
+                width=16 * cm,
+                height=7.3 * cm,
+            )
+        )
         rows = [["#", "Date", "Section", "Score", "Percent"]]
         for n, a in enumerate(aptitude_results, start=1):
             rows.append([n, a["timestamp"], a["category"], f"{a['score']}/{a['total']}", f"{a['percent']}%"])
@@ -202,21 +293,40 @@ def generate_progress_pdf(username, sessions, aptitude_results):
 def generate_resume_pdf(analysis, filename=""):
     """One-page-style PDF of a resume analysis (score, categories, fixes, job match, role fit)."""
     buf = io.BytesIO()
-    doc = SimpleDocTemplate(buf, pagesize=A4, leftMargin=2 * cm, rightMargin=2 * cm, topMargin=2 * cm,
-                            bottomMargin=2 * cm, title="InterviewAI Pro - Resume Report")
+    doc = SimpleDocTemplate(
+        buf,
+        pagesize=A4,
+        leftMargin=2 * cm,
+        rightMargin=2 * cm,
+        topMargin=2 * cm,
+        bottomMargin=2 * cm,
+        title="InterviewAI Pro - Resume Report",
+    )
     base = getSampleStyleSheet()
     title = ParagraphStyle("rt", parent=base["Title"], fontSize=20, spaceAfter=6)
     h2 = ParagraphStyle("rh2", parent=base["Heading2"], spaceBefore=12, spaceAfter=4)
     body = ParagraphStyle("rb", parent=base["BodyText"], fontSize=10, leading=14)
     small = ParagraphStyle("rs", parent=body, fontSize=9, textColor=colors.HexColor("#555555"))
     rs, res = analysis["resume_score"], analysis.get("result")
-    fl = [_p("Resume Report", title),
-          _p(f"{filename or 'Resume'} - {datetime.now().strftime('%Y-%m-%d %H:%M')}", small), Spacer(1, 8),
-          _p(f"Resume score: {rs['score']}/100 ({rs['grade']})", h2), _p(rs["summary"], body)]
+    fl = [
+        _p("Resume Report", title),
+        _p(f"{filename or 'Resume'} - {datetime.now().strftime('%Y-%m-%d %H:%M')}", small),
+        Spacer(1, 8),
+        _p(f"Resume score: {rs['score']}/100 ({rs['grade']})", h2),
+        _p(rs["summary"], body),
+    ]
     rows = [["Category", "Score"]] + [[c["name"], f"{c['score']} / {c['max']}"] for c in rs["categories"]]
     t = Table(rows, colWidths=[11 * cm, 4 * cm])
-    t.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1f4e79")), ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-                           ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#cccccc")), ("FONTSIZE", (0, 0), (-1, -1), 9)]))
+    t.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1f4e79")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#cccccc")),
+                ("FONTSIZE", (0, 0), (-1, -1), 9),
+            ]
+        )
+    )
     fl += [Spacer(1, 6), t]
     if rs["top_fixes"]:
         fl.append(_p("Fix these first", h2))
@@ -236,7 +346,12 @@ def generate_resume_pdf(analysis, filename=""):
             fl.append(_p(f"Pattern: {b['example']}", small))
     if res:
         fl.append(_p(f"Job match: {analysis['target']['label']} ({analysis['target']['source']})", h2))
-        fl.append(_p(f"Overall {res['final_score']}% | skill overlap {res['skill_overlap_score']}% | text similarity {res['text_match_score']}%", body))
+        fl.append(
+            _p(
+                f"Overall {res['final_score']}% | skill overlap {res['skill_overlap_score']}% | text similarity {res['text_match_score']}%",
+                body,
+            )
+        )
         fl.append(_p("Matched: " + (", ".join(res["matched_skills"]) or "none"), body))
         fl.append(_p("Missing: " + (", ".join(res["missing_skills"]) or "none"), body))
     fits = [x for x in analysis.get("suggested_roles", []) if x["match"] >= 20]

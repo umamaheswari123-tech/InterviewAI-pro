@@ -1,4 +1,5 @@
 """Resume builder (DOCX / PDF) and a 14-day study plan (JSON / calendar file)."""
+
 import io
 import re
 from datetime import date, timedelta
@@ -11,9 +12,15 @@ from pydantic import BaseModel, Field
 from modules import db, services
 from modules.interview_engine import evaluate_answer
 
-_BAD = re.compile(r"[^\t\n\x20-\ud7ff\ue000-\ufffd]")     # characters Word and PDF files cannot hold
-_SECTIONS = (("summary", "Summary"), ("skills", "Skills"), ("experience", "Experience"),
-             ("projects", "Projects"), ("education", "Education"), ("certifications", "Certifications"))
+_BAD = re.compile(r"[^\t\n\x20-\ud7ff\ue000-\ufffd]")  # characters Word and PDF files cannot hold
+_SECTIONS = (
+    ("summary", "Summary"),
+    ("skills", "Skills"),
+    ("experience", "Experience"),
+    ("projects", "Projects"),
+    ("education", "Education"),
+    ("certifications", "Certifications"),
+)
 _DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 
 
@@ -66,6 +73,7 @@ def _content(body):
 
 def docx_bytes(data, parts):
     from docx import Document
+
     doc = Document()
     doc.add_heading(data["name"], 0)
     for line in (data["role"], data["contact"]):
@@ -84,6 +92,7 @@ def pdf_bytes(data, parts):
     from reportlab.lib.pagesizes import A4
     from reportlab.lib.styles import getSampleStyleSheet
     from reportlab.platypus import Paragraph, SimpleDocTemplate
+
     st = getSampleStyleSheet()
     flow = [Paragraph(escape(data["name"]), st["Title"])]
     flow += [Paragraph(escape(x), st["Normal"]) for x in (data["role"], data["contact"]) if x]
@@ -118,9 +127,15 @@ def to_ics(days, user_id):
     lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//InterviewAI Pro//Study plan//EN"]
     for d in days:
         day = date.fromisoformat(d["date"])
-        lines += ["BEGIN:VEVENT", f"UID:plan-{user_id}-{d['date']}@interviewai",
-                  f"DTSTAMP:{date.today():%Y%m%d}T000000Z", f"DTSTART;VALUE=DATE:{day:%Y%m%d}",
-                  f"DTEND;VALUE=DATE:{day + timedelta(days=1):%Y%m%d}", "SUMMARY:" + text(d["task"])[:200], "END:VEVENT"]
+        lines += [
+            "BEGIN:VEVENT",
+            f"UID:plan-{user_id}-{d['date']}@interviewai",
+            f"DTSTAMP:{date.today():%Y%m%d}T000000Z",
+            f"DTSTART;VALUE=DATE:{day:%Y%m%d}",
+            f"DTEND;VALUE=DATE:{day + timedelta(days=1):%Y%m%d}",
+            "SUMMARY:" + text(d["task"])[:200],
+            "END:VEVENT",
+        ]
     return "\r\n".join(lines + ["END:VCALENDAR", ""])
 
 
@@ -141,8 +156,7 @@ def register(app, current_user, faculty_user):
         words = [k.strip() for k in body.keywords.split(",") if k.strip()]
         if not (words and body.role.strip() and body.question.strip() and body.model_answer.strip()):
             raise HTTPException(400, "Fill every field.")
-        db.add_question(body.role, body.type, body.difficulty, body.question, body.model_answer, words,
-                        created_by=user["id"], active=0)
+        db.add_question(body.role, body.type, body.difficulty, body.question, body.model_answer, words, created_by=user["id"], active=0)
         db.add_audit(user["username"], "question.propose", body.role)
         return {"ok": True}
 
@@ -157,8 +171,11 @@ def register(app, current_user, faculty_user):
             if type(e).__name__ != "LayoutError":
                 raise
             raise HTTPException(400, "A line is too long to fit on a page. Please shorten it.")
-        return Response(out, media_type=_DOCX if kind == "docx" else "application/pdf",
-                        headers={"Content-Disposition": f'attachment; filename="resume.{kind}"'})
+        return Response(
+            out,
+            media_type=_DOCX if kind == "docx" else "application/pdf",
+            headers={"Content-Disposition": f'attachment; filename="resume.{kind}"'},
+        )
 
     def plan_for(user):
         return study_plan(services.dashboard(user["id"])["missed_concepts"], date.today())
@@ -169,5 +186,8 @@ def register(app, current_user, faculty_user):
 
     @app.get("/api/study-plan.ics")
     def get_plan_ics(user=Depends(current_user)):
-        return Response(to_ics(plan_for(user), user["id"]), media_type="text/calendar",
-                        headers={"Content-Disposition": 'attachment; filename="study_plan.ics"'})
+        return Response(
+            to_ics(plan_for(user), user["id"]),
+            media_type="text/calendar",
+            headers={"Content-Disposition": 'attachment; filename="study_plan.ics"'},
+        )

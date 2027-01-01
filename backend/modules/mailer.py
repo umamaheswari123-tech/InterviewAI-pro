@@ -1,5 +1,6 @@
 """Sends email through Brevo's HTTPS API (free Render services cannot use SMTP ports).
 Off until BREVO_API_KEY and MAIL_FROM are both set."""
+
 import json
 import logging
 import os
@@ -17,10 +18,18 @@ def send(to, subject, text):
     """True if Brevo accepted the message. Never raises, never logs the key or the message."""
     if not enabled() or not to:
         return False
-    body = {"sender": {"name": "InterviewAI Pro", "email": os.environ["MAIL_FROM"].strip()},
-            "to": [{"email": to}], "subject": subject, "textContent": text}
-    request = urllib.request.Request(URL, data=json.dumps(body).encode(), method="POST", headers={
-        "api-key": os.environ["BREVO_API_KEY"].strip(), "content-type": "application/json", "accept": "application/json"})
+    body = {
+        "sender": {"name": "InterviewAI Pro", "email": os.environ["MAIL_FROM"].strip()},
+        "to": [{"email": to}],
+        "subject": subject,
+        "textContent": text,
+    }
+    request = urllib.request.Request(
+        URL,
+        data=json.dumps(body).encode(),
+        method="POST",
+        headers={"api-key": os.environ["BREVO_API_KEY"].strip(), "content-type": "application/json", "accept": "application/json"},
+    )
     try:
         with urllib.request.urlopen(request, timeout=10) as reply:  # nosec B310 - fixed https URL
             return 200 <= reply.status < 300

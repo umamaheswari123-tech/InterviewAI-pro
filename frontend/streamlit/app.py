@@ -41,9 +41,7 @@ if os.path.isdir(_BACKEND) and _BACKEND not in sys.path:
 import streamlit as st
 
 from modules import db, auth, services, speech_analysis
-from modules.interview_engine import (
-    evaluate_answer, summarize_session
-)
+from modules.interview_engine import evaluate_answer, summarize_session
 from modules.proctor import analyze_frame, integrity_summary, PROCTOR_AVAILABLE
 from modules.voice_input import transcribe_audio, VOICE_AVAILABLE
 from modules.pdf_report import generate_session_pdf, generate_progress_pdf
@@ -51,7 +49,7 @@ from modules.interview_engine import _bank_vectorizer
 from modules.company_profiles import ALL as COMPANY_PROFILES, NOTE as COMPANY_NOTE
 
 try:
-    _bank_vectorizer()      # fit once per server process so the first answer is scored quickly
+    _bank_vectorizer()  # fit once per server process so the first answer is scored quickly
 except Exception:
     pass
 from modules.resources import get_resources, practice_topics, aggregate_missed
@@ -73,13 +71,26 @@ _init_database()
 # ---------------------------------------------------------------------------
 defaults = {
     "user": None,
-    "interview_questions": [], "interview_answers": {}, "interview_role": None,
-    "interview_submitted": False, "attempt_id": 0, "interview_start_time": None,
-    "proctor_checked": False, "camera_consent": False, "voice_consent": False,
-    "integrity_flags": {}, "integrity_done": {}, "integrity_result": None,
-    "resume_matched": [], "resume_missing": [], "resume_analyzed": False, "resume_level": None,
+    "interview_questions": [],
+    "interview_answers": {},
+    "interview_role": None,
+    "interview_submitted": False,
+    "attempt_id": 0,
+    "interview_start_time": None,
+    "proctor_checked": False,
+    "camera_consent": False,
+    "voice_consent": False,
+    "integrity_flags": {},
+    "integrity_done": {},
+    "integrity_result": None,
+    "resume_matched": [],
+    "resume_missing": [],
+    "resume_analyzed": False,
+    "resume_level": None,
     "interview_targeted": 0,
-    "apt_questions": [], "apt_attempt": 0, "apt_result": None,
+    "apt_questions": [],
+    "apt_attempt": 0,
+    "apt_result": None,
     "code_results": {},
 }
 for k, v in defaults.items():
@@ -116,8 +127,11 @@ def render_auth():
             r_conf = st.text_input("Confirm password", type="password", max_chars=128)
             r_submit = st.form_submit_button("Create account", type="primary")
         if r_submit:
-            user, err = ((None, "Email is required.") if auth.email_required() and not r_email.strip()
-                             else auth.register(r_user, r_pass, r_conf, r_email))
+            user, err = (
+                (None, "Email is required.")
+                if auth.email_required() and not r_email.strip()
+                else auth.register(r_user, r_pass, r_conf, r_email)
+            )
             if err:
                 st.error(err)
             else:
@@ -141,10 +155,7 @@ def render_auth():
                 st.warning("Your NEW recovery code (shown once, the old one no longer works):")
                 st.code(new_code)
 
-    st.caption(
-        "Your password is stored only as a salted PBKDF2 hash. Your interview history is "
-        "visible only to your own account."
-    )
+    st.caption("Your password is stored only as a salted PBKDF2 hash. Your interview history is visible only to your own account.")
 
 
 if st.session_state.user is None:
@@ -155,8 +166,9 @@ user = st.session_state.user
 
 if st.session_state.get("pending_recovery"):
     st.title("🔑 Save your recovery code")
-    st.write("If you forget your password, this code is the **only way** to reset it (the app does not need your e-mail). "
-             "It is shown once.")
+    st.write(
+        "If you forget your password, this code is the **only way** to reset it (the app does not need your e-mail). It is shown once."
+    )
     st.code(st.session_state.pending_recovery)
     saved = st.checkbox("I have saved my recovery code")
     if st.button("Continue to the app", type="primary", disabled=not saved):
@@ -177,7 +189,15 @@ if st.sidebar.button("Logout"):
     st.rerun()
 
 # order follows the groups: Prepare (resume, aptitude, coding) -> Interview (mock, adaptive) -> Progress -> Admin
-pages = ["🏠 Home", "📄 Resume Analyzer", "🧮 Aptitude Round", "💻 Coding Round", "🎤 Mock Interview", "🎯 Adaptive Interview", "📊 Progress Dashboard"]
+pages = [
+    "🏠 Home",
+    "📄 Resume Analyzer",
+    "🧮 Aptitude Round",
+    "💻 Coding Round",
+    "🎤 Mock Interview",
+    "🎯 Adaptive Interview",
+    "📊 Progress Dashboard",
+]
 if is_admin:
     pages.append("🛠️ Admin Panel")
 st.sidebar.caption("Prepare: Resume, Aptitude, Coding · Interview: Mock, Adaptive · Progress: Dashboard")
@@ -202,12 +222,21 @@ def all_roles():
 def build_interview_questions(role, category, num_q, difficulty, use_resume, company_type=None):
     """Built-in bank + admin-added questions; optionally ranked by the resume analysis and company."""
     return services.build_interview_questions(
-        role, category, num_q, difficulty,
-        st.session_state.resume_matched, st.session_state.resume_missing, use_resume,
-        st.session_state.resume_level, company_type)
+        role,
+        category,
+        num_q,
+        difficulty,
+        st.session_state.resume_matched,
+        st.session_state.resume_missing,
+        use_resume,
+        st.session_state.resume_level,
+        company_type,
+    )
 
 
-COMPANY_CHOICES = {"": "Any company"} | {k: ("Company type: " if v["kind"] == "type" else "") + v["name"] for k, v in COMPANY_PROFILES.items()}
+COMPANY_CHOICES = {"": "Any company"} | {
+    k: ("Company type: " if v["kind"] == "type" else "") + v["name"] for k, v in COMPANY_PROFILES.items()
+}
 
 
 def company_selector(key):
@@ -258,7 +287,11 @@ def page_is_insecure():
     Browsers block the camera and microphone there and show no permission pop-up. localhost and https are fine."""
     try:
         headers = st.context.headers
-        host = (headers.get("Host") or "").rsplit(":", 1)[0].strip("[]").lower() if ":" in (headers.get("Host") or "") else (headers.get("Host") or "").lower()
+        host = (
+            (headers.get("Host") or "").rsplit(":", 1)[0].strip("[]").lower()
+            if ":" in (headers.get("Host") or "")
+            else (headers.get("Host") or "").lower()
+        )
         proto = (headers.get("X-Forwarded-Proto") or "").lower()
     except Exception:
         return False
@@ -269,9 +302,11 @@ def page_is_insecure():
 
 def secure_page_notice():
     if page_is_insecure():
-        st.error("⚠️ This page is **not secure**, so the browser blocks the camera and microphone and shows no permission "
-                 "pop-up. Close this tab and open **http://localhost:8501** instead (not the 'Network URL' with numbers). "
-                 "After deployment the https:// address works normally.")
+        st.error(
+            "⚠️ This page is **not secure**, so the browser blocks the camera and microphone and shows no permission "
+            "pop-up. Close this tab and open **http://localhost:8501** instead (not the 'Network URL' with numbers). "
+            "After deployment the https:// address works normally."
+        )
     else:
         st.caption("🔒 Camera and microphone work on http://localhost:8501 or on an https:// address.")
 
@@ -285,26 +320,33 @@ def camera_setup_card(key):
             st.warning(
                 "Camera checking is unavailable on this install (OpenCV is missing or too new). Fix: "
                 "pip uninstall -y opencv-python opencv-contrib-python opencv-python-headless, then "
-                "pip install \"opencv-python-headless<5\". The rest of the interview works normally.")
+                'pip install "opencv-python-headless<5". The rest of the interview works normally.'
+            )
             return
         st.session_state.camera_consent = st.checkbox(
             "Use my camera: take camera checkpoint photos under each question (analysed in memory, never saved)",
-            value=st.session_state.camera_consent, key=key)
+            value=st.session_state.camera_consent,
+            key=key,
+        )
         if st.session_state.camera_consent:
             secure_page_notice()
-            st.caption("Your browser will ask for permission: click **Allow**. If no picture appears, click the lock "
-                       "icon in the address bar, allow the camera, and refresh. Close Zoom/Teams if the camera is busy.")
+            st.caption(
+                "Your browser will ask for permission: click **Allow**. If no picture appears, click the lock "
+                "icon in the address bar, allow the camera, and refresh. Close Zoom/Teams if the camera is busy."
+            )
             test = st.camera_input("Test your camera (optional): take a photo to check your position", key=key + "_test")
             if test is not None:
                 try:
                     res = analyze_frame(test.getvalue())
-                    shown = (st.success if res["severity"] == "ok" else st.warning if res["severity"] in ("warning", "info") else st.error)
+                    shown = st.success if res["severity"] == "ok" else st.warning if res["severity"] in ("warning", "info") else st.error
                     shown(res["message"] if res["flags"] else "Looking good: your face is visible. You are ready to start.")
                 except Exception as e:
                     st.warning(f"Could not process the test photo: {e}")
         else:
-            st.caption("Turn this on to get eye-contact, posture and integrity feedback. Live every-few-seconds monitoring "
-                       "with a continuous preview is in the React web app.")
+            st.caption(
+                "Turn this on to get eye-contact, posture and integrity feedback. Live every-few-seconds monitoring "
+                "with a continuous preview is in the React web app."
+            )
 
 
 # ---------------------------------------------------------------------------
@@ -330,10 +372,12 @@ if page == "🏠 Home":
         st.button("📊 Open Dashboard", key="home_s3", on_click=go_to, args=("📊 Progress Dashboard",))
 
     st.markdown("#### Everything you can do")
-    cards = [("📄 Resume Analyzer", "Match your resume to 30+ job roles and see missing skills.", "📄 Resume Analyzer"),
-             ("🎯 Adaptive Interview", "Questions get harder or easier as your level changes.", "🎯 Adaptive Interview"),
-             ("🧮 Aptitude Round", "Quantitative, logical and verbal MCQs with instant grading.", "🧮 Aptitude Round"),
-             ("💻 Coding Round", "Python problems graded against test cases.", "💻 Coding Round")]
+    cards = [
+        ("📄 Resume Analyzer", "Match your resume to 30+ job roles and see missing skills.", "📄 Resume Analyzer"),
+        ("🎯 Adaptive Interview", "Questions get harder or easier as your level changes.", "🎯 Adaptive Interview"),
+        ("🧮 Aptitude Round", "Quantitative, logical and verbal MCQs with instant grading.", "🧮 Aptitude Round"),
+        ("💻 Coding Round", "Python problems graded against test cases.", "💻 Coding Round"),
+    ]
     for row in (cards[:2], cards[2:]):
         for col, (title, text, target) in zip(st.columns(2), row):
             with col.container(border=True):
@@ -346,13 +390,15 @@ if page == "🏠 Home":
             "Each answer is scored on relevance (TF-IDF similarity to a model answer), concept coverage, confidence, "
             "clarity and, for voice answers, communication (pace, pauses, volume). Resume matching blends skill overlap "
             "with TF-IDF text similarity. Every score is explainable and works offline (TF-IDF, skill taxonomy, OpenCV, "
-            "PocketSphinx), with no paid API. These are practice scores, not a prediction of a real hiring decision.")
+            "PocketSphinx), with no paid API. These are practice scores, not a prediction of a real hiring decision."
+        )
     with st.expander("What does the camera do, and what are the limits?"):
         st.info(
             "In this Streamlit app the integrity check takes a camera checkpoint photo for each question (continuous "
             "every-few-seconds monitoring and tab-switch detection are in the FastAPI + React web app). Neither detects "
             "phones or second screens. Photos are analysed in memory and never saved. Voice input uses an offline speech "
-            "engine (PocketSphinx); accuracy is moderate, so the transcript is always editable before submitting.")
+            "engine (PocketSphinx); accuracy is moderate, so the transcript is always editable before submitting."
+        )
     if is_admin:
         with st.expander("🛠️ Admin Panel"):
             st.write("Manage interview questions, users, job categories and view system statistics.")
@@ -362,8 +408,10 @@ if page == "🏠 Home":
 # ---------------------------------------------------------------------------
 elif page == "📄 Resume Analyzer":
     st.title("📄 Resume Analyzer")
-    st.write("Upload your resume to get a **resume score** (no job information needed). Choosing a job domain, role or "
-             "description is optional: add one to also see how well you match it.")
+    st.write(
+        "Upload your resume to get a **resume score** (no job information needed). Choosing a job domain, role or "
+        "description is optional: add one to also see how well you match it."
+    )
 
     uploaded_file = st.file_uploader("Upload Resume (PDF / DOCX / TXT)", type=["pdf", "docx", "txt"])
 
@@ -373,25 +421,40 @@ elif page == "📄 Resume Analyzer":
     chosen = None
     if categories:
         domains = sorted({c["domain"] for c in categories}, key=lambda d: (d == "Other", d))
-        st.caption(f"{len(categories)} roles in {len(domains)} domains. Leave everything empty to get only your resume score. "
-                   "A pasted job description is used first, then the role, then the domain.")
+        st.caption(
+            f"{len(categories)} roles in {len(domains)} domains. Leave everything empty to get only your resume score. "
+            "A pasted job description is used first, then the role, then the domain."
+        )
         d1, d2 = st.columns(2)
-        domain = d1.selectbox(f"Job domain ({len(categories)} roles in {len(domains)} groups)",
-                              ["All domains"] + domains, key="jd_domain",
-                              on_change=lambda: st.session_state.update(jd_template="— none —"))
+        domain = d1.selectbox(
+            f"Job domain ({len(categories)} roles in {len(domains)} groups)",
+            ["All domains"] + domains,
+            key="jd_domain",
+            on_change=lambda: st.session_state.update(jd_template="— none —"),
+        )
         in_domain = [c for c in categories if domain == "All domains" or c["domain"] == domain]
         with d2:
             st.selectbox(
                 "Job category template (optional — fills the box below, you can still edit it)",
                 ["— none —"] + [c["name"] for c in in_domain],
-                key="jd_template", on_change=_apply_jd_template,
+                key="jd_template",
+                on_change=_apply_jd_template,
             )
         chosen = next((c for c in in_domain if c["name"] == st.session_state.get("jd_template")), None)
         if chosen and chosen.get("interview_role"):
-            st.button(f"🎤 Practice a mock interview for {chosen['name']}", key="practice_for_role",
-                      on_click=go_to, args=("🎤 Mock Interview", chosen["interview_role"]))
-    jd_text = st.text_area("Job description (optional)", height=150, key="jd_text_area",
-                           placeholder="Paste the job description you're targeting, or leave empty...", max_chars=20000)
+            st.button(
+                f"🎤 Practice a mock interview for {chosen['name']}",
+                key="practice_for_role",
+                on_click=go_to,
+                args=("🎤 Mock Interview", chosen["interview_role"]),
+            )
+    jd_text = st.text_area(
+        "Job description (optional)",
+        height=150,
+        key="jd_text_area",
+        placeholder="Paste the job description you're targeting, or leave empty...",
+        max_chars=20000,
+    )
 
     if st.button("Analyze Resume", type="primary"):
         if not uploaded_file:
@@ -399,9 +462,14 @@ elif page == "📄 Resume Analyzer":
         else:
             with st.spinner("Extracting text and analyzing..."):
                 try:
-                    out = services.analyze_and_save(user["id"], uploaded_file.getvalue(), uploaded_file.name, jd_text,
-                                                    chosen["name"] if chosen else "",
-                                                    "" if domain == "All domains" else domain)
+                    out = services.analyze_and_save(
+                        user["id"],
+                        uploaded_file.getvalue(),
+                        uploaded_file.name,
+                        jd_text,
+                        chosen["name"] if chosen else "",
+                        "" if domain == "All domains" else domain,
+                    )
                 except ValueError as e:
                     st.error(str(e))
                     st.stop()
@@ -424,8 +492,10 @@ elif page == "📄 Resume Analyzer":
         st.subheader(f"Your resume score: {rs['score']}/100 ({rs['grade']})")
         st.progress(min(int(rs["score"]), 100))
         st.write(rs["summary"])
-        st.caption("Checked on contact details, sections, skills, content quality, length and education. "
-                   "No job description is needed. Practice feedback, not how any employer's ATS scores a resume.")
+        st.caption(
+            "Checked on contact details, sections, skills, content quality, length and education. "
+            "No job description is needed. Practice feedback, not how any employer's ATS scores a resume."
+        )
         for c in rs["categories"]:
             with st.expander(f"{c['name']}: {c['score']}/{c['max']}", expanded=c["score"] < c["max"]):
                 for k in c["checks"]:
@@ -450,8 +520,14 @@ elif page == "📄 Resume Analyzer":
             st.line_chart(pd.DataFrame({"Resume score": scores}))
         if hist.get("id"):
             from modules.pdf_report import generate_resume_pdf
-            st.download_button("📄 Download PDF report", data=generate_resume_pdf(out, uploaded_file.name if uploaded_file else ""),
-                               file_name="resume_report.pdf", mime="application/pdf", key="resume_pdf")
+
+            st.download_button(
+                "📄 Download PDF report",
+                data=generate_resume_pdf(out, uploaded_file.name if uploaded_file else ""),
+                file_name="resume_report.pdf",
+                mime="application/pdf",
+                key="resume_pdf",
+            )
         if out.get("bullet_tips"):
             st.markdown("#### ✍️ Bullet points to rewrite")
             st.caption("Patterns only. Use your own real numbers and facts: never write something you did not do.")
@@ -480,14 +556,19 @@ elif page == "📄 Resume Analyzer":
                 st.markdown("#### ➕ Extra Skills (in your resume, not required here)")
                 st.write(", ".join(result["extra_skills"]) or "—")
                 if result.get("soft_skills_in_job"):
-                    st.caption("The job also mentions " + ", ".join(result["soft_skills_in_job"]) +
-                               ". Soft skills are not counted in the score: show them through your projects.")
+                    st.caption(
+                        "The job also mentions "
+                        + ", ".join(result["soft_skills_in_job"])
+                        + ". Soft skills are not counted in the score: show them through your projects."
+                    )
             if result["missing_skills"]:
                 st.markdown("#### 📚 Learning resources for your missing skills")
                 show_resources(result["missing_skills"][:8])
         else:
-            st.info("No target chosen, so only your resume score is shown. Pick a job domain, role or paste a job "
-                    "description above to also see a job match score.")
+            st.info(
+                "No target chosen, so only your resume score is shown. Pick a job domain, role or paste a job "
+                "description above to also see a job match score."
+            )
 
         st.subheader("💼 Roles that fit your resume")
         fits = [x for x in out["suggested_roles"] if x["match"] >= 20]
@@ -502,8 +583,10 @@ elif page == "📄 Resume Analyzer":
         with st.expander("🎓 Education & background detected from your resume", expanded=False):
             e1, e2 = st.columns(2)
             e1.write("**Degrees / qualifications:** " + (", ".join(profile["degrees"]) or "—"))
-            e1.write(f"**Experience level:** {out['level']} (because {out['level_reason']}; the mock interview starts with "
-                     f"{'harder' if out['level'] == 'experienced' else 'easier'} questions)")
+            e1.write(
+                f"**Experience level:** {out['level']} (because {out['level_reason']}; the mock interview starts with "
+                f"{'harder' if out['level'] == 'experienced' else 'easier'} questions)"
+            )
             e1.write("**CGPA:** " + (str(profile["cgpa"]) if profile["cgpa"] is not None else "—"))
             e2.write("**Institutions / companies:** " + (", ".join(profile["organizations"]) or "—"))
             e2.write("**Places:** " + (", ".join(profile["locations"]) or "—"))
@@ -512,8 +595,9 @@ elif page == "📄 Resume Analyzer":
             st.markdown("#### 🗂️ Your Skills by Category")
             for cat, sk in grouped.items():
                 st.write(f"**{cat}:** {', '.join(sk)}")
-            chart_df = pd.DataFrame({"Category": list(grouped.keys()),
-                                     "Skill Count": [len(v) for v in grouped.values()]}).set_index("Category")
+            chart_df = pd.DataFrame({"Category": list(grouped.keys()), "Skill Count": [len(v) for v in grouped.values()]}).set_index(
+                "Category"
+            )
             st.bar_chart(chart_df)
 
 # ---------------------------------------------------------------------------
@@ -566,16 +650,20 @@ elif page == "🎤 Mock Interview":
         attempt = st.session_state.attempt_id
 
         if st.session_state.interview_targeted:
-            st.info(f"🎯 {st.session_state.interview_targeted} of {len(st.session_state.interview_questions)} "
-                    "questions were selected from your resume-vs-JD skills.")
+            st.info(
+                f"🎯 {st.session_state.interview_targeted} of {len(st.session_state.interview_questions)} "
+                "questions were selected from your resume-vs-JD skills."
+            )
         elif use_resume:
             st.caption("No question in the bank mentioned your resume skills for this role, so a general set was used.")
 
         # --- camera status (the camera is chosen on the setup screen above) ---
         if PROCTOR_AVAILABLE:
             if st.session_state.camera_consent:
-                st.caption("📷 Camera checkpoints are ON: take a photo under each question. Photos are analysed in memory and never saved. "
-                           "They give indicators for a reviewer, not proof of misconduct.")
+                st.caption(
+                    "📷 Camera checkpoints are ON: take a photo under each question. Photos are analysed in memory and never saved. "
+                    "They give indicators for a reviewer, not proof of misconduct."
+                )
             else:
                 st.caption("📷 Camera is off. Tick the camera option above if you want eye-contact and integrity feedback.")
 
@@ -589,15 +677,17 @@ elif page == "🎤 Mock Interview":
             tcol1.metric("⏱️ Time elapsed", f"{mins:02d}:{secs:02d}")
             tcol2.metric("🎯 Recommended budget", f"{rec_mins} min total")
             if elapsed > recommended_secs:
-                st.caption("⏳ You're past the recommended time budget for this session — that's fine for practice, just be mindful of pacing in a real interview.")
+                st.caption(
+                    "⏳ You're past the recommended time budget for this session — that's fine for practice, just be mindful of pacing in a real interview."
+                )
 
         st.subheader(f"Role: {st.session_state.interview_role}")
 
         for i, q in enumerate(st.session_state.interview_questions):
-            st.markdown(f"**Q{i+1}. [{q['type'].title()} · {q.get('difficulty','medium').title()}] {q['question']}**")
+            st.markdown(f"**Q{i + 1}. [{q['type'].title()} · {q.get('difficulty', 'medium').title()}] {q['question']}**")
 
             if PROCTOR_AVAILABLE and st.session_state.camera_consent:
-                cp = st.camera_input(f"📷 Integrity checkpoint for Q{i+1}", key=f"cp_{attempt}_{i}")
+                cp = st.camera_input(f"📷 Integrity checkpoint for Q{i + 1}", key=f"cp_{attempt}_{i}")
                 if cp is not None:
                     cp_bytes = cp.getvalue()
                     cp_fp = hashlib.md5(cp_bytes).hexdigest()
@@ -605,14 +695,21 @@ elif page == "🎤 Mock Interview":
                         try:
                             res = analyze_frame(cp_bytes)
                             st.session_state.integrity_flags[i] = {
-                                "flags": res["flags"], "metrics": res.get("metrics"),
-                                "t": time.time() - (st.session_state.interview_start_time or time.time())}
+                                "flags": res["flags"],
+                                "metrics": res.get("metrics"),
+                                "t": time.time() - (st.session_state.interview_start_time or time.time()),
+                            }
                             st.session_state.integrity_done[i] = (cp_fp, res)
                         except Exception as e:
-                            st.session_state.integrity_done[i] = (cp_fp, {"severity": "warning", "message": f"Could not process photo: {e}"})
+                            st.session_state.integrity_done[i] = (
+                                cp_fp,
+                                {"severity": "warning", "message": f"Could not process photo: {e}"},
+                            )
                             st.session_state.integrity_flags.pop(i, None)
                     shown = st.session_state.integrity_done[i][1]
-                    (st.success if shown["severity"] == "ok" else st.warning if shown["severity"] in ("warning", "info") else st.error)(shown["message"])
+                    (st.success if shown["severity"] == "ok" else st.warning if shown["severity"] in ("warning", "info") else st.error)(
+                        shown["message"]
+                    )
 
             text_key = f"ans_{attempt}_{q['id']}_{i}"
             audio_key = f"audio_{attempt}_{q['id']}_{i}"
@@ -659,11 +756,12 @@ elif page == "🎤 Mock Interview":
                         rep_ = speech_analysis.communication_report(audio_metrics, n_words)
                         c1, c2, c3 = st.columns(3)
                         c1.metric("Pace", f"{rep_['wpm']} wpm", rep_["pace_label"])
-                        c2.metric("Pauses", f"{audio_metrics['pause_count']}", f"longest {audio_metrics['longest_pause_s']}s",
-                                  delta_color="off")
+                        c2.metric(
+                            "Pauses", f"{audio_metrics['pause_count']}", f"longest {audio_metrics['longest_pause_s']}s", delta_color="off"
+                        )
                         c3.metric("Communication", f"{rep_['communication_score']}%")
 
-            answer = st.text_area(f"Your answer to Q{i+1}", key=text_key, height=120, max_chars=6000)
+            answer = st.text_area(f"Your answer to Q{i + 1}", key=text_key, height=120, max_chars=6000)
             st.session_state.interview_answers[i] = answer
             st.divider()
 
@@ -683,9 +781,13 @@ elif page == "🎤 Mock Interview":
             events = [{"type": f, "t": round(v["t"], 1)} for v in cps.values() for f in v["flags"]]
             elapsed_total = (time.time() - st.session_state.interview_start_time) if st.session_state.interview_start_time else 0
             summary["integrity"] = integrity_summary(
-                events, frames_checked=len(cps), duration_s=elapsed_total,
-                monitored=bool(st.session_state.camera_consent and PROCTOR_AVAILABLE and cps))
+                events,
+                frames_checked=len(cps),
+                duration_s=elapsed_total,
+                monitored=bool(st.session_state.camera_consent and PROCTOR_AVAILABLE and cps),
+            )
             from modules.body_language import body_language_summary
+
             frames = [{"t": round(v["t"], 1), **(v.get("metrics") or {"frontal": None})} for v in cps.values()]
             if summary["integrity"].get("monitored"):
                 summary["body_language"] = body_language_summary(frames)
@@ -709,7 +811,7 @@ elif page == "🎤 Mock Interview":
                 st.metric("🎙️ Communication (voice answers)", f"{summary['avg_communication']}%")
 
             for i, ev in enumerate(st.session_state.last_evaluations):
-                with st.expander(f"Q{i+1}: {ev['question']}  —  Score: {ev['overall_score']}%"):
+                with st.expander(f"Q{i + 1}: {ev['question']}  —  Score: {ev['overall_score']}%"):
                     c1, c2 = st.columns(2)
                     c1.write(f"**Relevance:** {ev['relevance_score']}%")
                     c1.write(f"**Keyword Coverage:** {ev['keyword_coverage']}%")
@@ -717,8 +819,10 @@ elif page == "🎤 Mock Interview":
                     c2.write(f"**Clarity:** {ev['clarity_score']}%")
                     if "speech" in ev:
                         sp = ev["speech"]
-                        st.write(f"🎙️ **Communication:** {ev['communication_score']}% — {sp['wpm']} words/min "
-                                 f"({sp['pace_label']}), {sp['pause_count']} pause(s), longest {sp['longest_pause_s']}s")
+                        st.write(
+                            f"🎙️ **Communication:** {ev['communication_score']}% — {sp['wpm']} words/min "
+                            f"({sp['pace_label']}), {sp['pause_count']} pause(s), longest {sp['longest_pause_s']}s"
+                        )
 
                     if ev["matched_keywords"]:
                         st.write(f"✅ Covered concepts: {', '.join(ev['matched_keywords'])}")
@@ -728,11 +832,23 @@ elif page == "🎤 Mock Interview":
                     st.markdown("**Feedback:**")
                     ins = ev.get("insights")
                     if ins:
-                        tone = f" · Voice tone: {ev['speech']['tone_label']}" if ev.get("speech", {}).get("tone_label", "not measured") != "not measured" else ""
+                        tone = (
+                            f" · Voice tone: {ev['speech']['tone_label']}"
+                            if ev.get("speech", {}).get("tone_label", "not measured") != "not measured"
+                            else ""
+                        )
                         star = f" · STAR: {ins['star']['label']}" if ins.get("star") else ""
-                        ml = f" · ML quality estimate: {ev['ml_quality']['label']} ({ev['ml_quality']['probability']}%)" if ev.get("ml_quality") else ""
-                        st.caption(f"🧠 Tone: {ins['sentiment']['label']} · Coherence: {ins['coherence']['label']}{star}"
-                                   + (f" · Fillers: {ins['fillers']['total']}" if ins["fillers"]["total"] else "") + tone + ml)
+                        ml = (
+                            f" · ML quality estimate: {ev['ml_quality']['label']} ({ev['ml_quality']['probability']}%)"
+                            if ev.get("ml_quality")
+                            else ""
+                        )
+                        st.caption(
+                            f"🧠 Tone: {ins['sentiment']['label']} · Coherence: {ins['coherence']['label']}{star}"
+                            + (f" · Fillers: {ins['fillers']['total']}" if ins["fillers"]["total"] else "")
+                            + tone
+                            + ml
+                        )
                     for tip in shown_feedback(ev["feedback"]):
                         st.write(f"- {tip}")
 
@@ -778,9 +894,7 @@ elif page == "🎤 Mock Interview":
 
             st.success("Session saved to your Progress Dashboard.")
 
-            pdf_bytes = generate_session_pdf(
-                st.session_state.interview_role, summary, st.session_state.last_evaluations
-            )
+            pdf_bytes = generate_session_pdf(st.session_state.interview_role, summary, st.session_state.last_evaluations)
             st.download_button(
                 "📄 Download this session as a PDF report",
                 data=pdf_bytes,
@@ -793,8 +907,10 @@ elif page == "🎤 Mock Interview":
 # ---------------------------------------------------------------------------
 elif page == "🎯 Adaptive Interview":
     st.title("🎯 Adaptive Mock Interview")
-    st.caption("One question at a time. After every answer your level is re-estimated and the next question gets "
-               "harder or easier (real-time adaptive learning). Learning pace: " + user_prefs()["pace"] + " (change it on the dashboard).")
+    st.caption(
+        "One question at a time. After every answer your level is re-estimated and the next question gets "
+        "harder or easier (real-time adaptive learning). Learning pace: " + user_prefs()["pace"] + " (change it on the dashboard)."
+    )
     ad = st.session_state.setdefault("adaptive", {"active": False, "answers": [], "step": None, "result": None, "last_eval": None})
 
     if not ad["active"] and not ad["result"]:
@@ -807,15 +923,36 @@ elif page == "🎯 Adaptive Interview":
         camera_setup_card("ad_camera_consent")
         if VOICE_AVAILABLE:
             st.session_state.voice_consent = st.checkbox(
-                "🎙️ Allow voice answers (offline transcription and delivery analysis)", value=st.session_state.voice_consent, key="ad_voice_consent")
+                "🎙️ Allow voice answers (offline transcription and delivery analysis)",
+                value=st.session_state.voice_consent,
+                key="ad_voice_consent",
+            )
         if st.button("▶️ Start adaptive interview", type="primary"):
             try:
                 step = services.adaptive_next(
-                    user["id"], ad_role, [], ad_total, st.session_state.resume_level, ad_company,
-                    st.session_state.resume_matched, st.session_state.resume_missing)
-                st.session_state.adaptive = {"active": True, "answers": [], "step": step, "result": None, "last_eval": None,
-                                             "role": ad_role, "total": ad_total, "company": ad_company, "shown_at": time.time(),
-                                             "started_at": time.time(), "checkpoints": {}, "speech": {}}
+                    user["id"],
+                    ad_role,
+                    [],
+                    ad_total,
+                    st.session_state.resume_level,
+                    ad_company,
+                    st.session_state.resume_matched,
+                    st.session_state.resume_missing,
+                )
+                st.session_state.adaptive = {
+                    "active": True,
+                    "answers": [],
+                    "step": step,
+                    "result": None,
+                    "last_eval": None,
+                    "role": ad_role,
+                    "total": ad_total,
+                    "company": ad_company,
+                    "shown_at": time.time(),
+                    "started_at": time.time(),
+                    "checkpoints": {},
+                    "speech": {},
+                }
                 st.rerun()
             except LookupError:
                 st.warning("No questions are available for this role.")
@@ -829,7 +966,9 @@ elif page == "🎯 Adaptive Interview":
         m3.metric("This question", q["difficulty"])
         st.caption("🔁 " + step["reason"])
         if ad["last_eval"]:
-            msg = f"Previous answer: {ad['last_eval']['overall_score']}%. " + (ad["last_eval"]["feedback"][0] if ad["last_eval"]["feedback"] else "")
+            msg = f"Previous answer: {ad['last_eval']['overall_score']}%. " + (
+                ad["last_eval"]["feedback"][0] if ad["last_eval"]["feedback"] else ""
+            )
             (st.success if ad["last_eval"]["overall_score"] >= 70 else st.warning)(msg)
         st.markdown(f"**[{q['type']} · {q['difficulty']}] {q['question']}**")
         text_key = f"ad_ans_{id(ad)}_{idx}"
@@ -868,16 +1007,27 @@ elif page == "🎯 Adaptive Interview":
             entry = {"id": q["id"], "answer": ans, "time_s": used, "speech": sp if sp and not sp.get("silent") else None}
             answers = ad["answers"] + [entry]
             step2 = services.adaptive_next(
-                user["id"], ad["role"], answers, ad["total"], st.session_state.resume_level, ad["company"],
-                st.session_state.resume_matched, st.session_state.resume_missing)
+                user["id"],
+                ad["role"],
+                answers,
+                ad["total"],
+                st.session_state.resume_level,
+                ad["company"],
+                st.session_state.resume_matched,
+                st.session_state.resume_missing,
+            )
             ad["answers"], ad["step"], ad["last_eval"] = answers, step2, step2["evaluations"][-1]
             if step2["finished"]:
                 cps = ad["checkpoints"]
                 integrity = None
                 if st.session_state.camera_consent and PROCTOR_AVAILABLE:
-                    integrity = {"monitored": bool(cps), "frames_checked": len(cps), "duration_s": time.time() - ad["started_at"],
-                                 "events": [{"type": f, "t": round(v["t"], 1)} for v in cps.values() for f in v["flags"]],
-                                 "frames": [{"t": round(v["t"], 1), **(v.get("metrics") or {"frontal": None})} for v in cps.values()]}
+                    integrity = {
+                        "monitored": bool(cps),
+                        "frames_checked": len(cps),
+                        "duration_s": time.time() - ad["started_at"],
+                        "events": [{"type": f, "t": round(v["t"], 1)} for v in cps.values() for f in v["flags"]],
+                        "frames": [{"t": round(v["t"], 1), **(v.get("metrics") or {"frontal": None})} for v in cps.values()],
+                    }
                 ad["result"] = services.evaluate_submission(user["id"], ad["role"], answers, st.session_state.resume_missing, integrity)
                 ad["active"] = False
             else:
@@ -897,7 +1047,11 @@ elif page == "🎯 Adaptive Interview":
                 ins = ev.get("insights")
                 if ins:
                     star = f" · STAR: {ins['star']['label']}" if ins.get("star") else ""
-                    ml = f" · ML quality estimate: {ev['ml_quality']['label']} ({ev['ml_quality']['probability']}%)" if ev.get("ml_quality") else ""
+                    ml = (
+                        f" · ML quality estimate: {ev['ml_quality']['label']} ({ev['ml_quality']['probability']}%)"
+                        if ev.get("ml_quality")
+                        else ""
+                    )
                     st.caption(f"🧠 Tone: {ins['sentiment']['label']} · Coherence: {ins['coherence']['label']}{star}{ml}")
                 for tip in shown_feedback(ev["feedback"]):
                     st.write(f"- {tip}")
@@ -917,13 +1071,13 @@ elif page == "🎯 Adaptive Interview":
 
 elif page == "🧮 Aptitude Round":
     st.title("🧮 Aptitude Round")
-    st.write("Practice the aptitude section that most campus placement drives include. "
-             "Answers are graded instantly with explanations.")
+    st.write("Practice the aptitude section that most campus placement drives include. Answers are graded instantly with explanations.")
 
     c1, c2 = st.columns(2)
     with c1:
         apt_cat = st.selectbox(
-            "Section", ["all"] + aptitude.get_categories(),
+            "Section",
+            ["all"] + aptitude.get_categories(),
             format_func=lambda x: "All sections" if x == "all" else aptitude.CATEGORY_LABELS[x],
         )
     with c2:
@@ -942,9 +1096,8 @@ elif page == "🧮 Aptitude Round":
 
         if result is None:
             for i, q in enumerate(st.session_state.apt_questions):
-                st.markdown(f"**Q{i+1}. [{aptitude.CATEGORY_LABELS[q['category']]}]** {q['question']}")
-                st.radio("Choose one", q["options"], index=None,
-                         key=f"apt_{attempt}_{q['id']}", label_visibility="collapsed")
+                st.markdown(f"**Q{i + 1}. [{aptitude.CATEGORY_LABELS[q['category']]}]** {q['question']}")
+                st.radio("Choose one", q["options"], index=None, key=f"apt_{attempt}_{q['id']}", label_visibility="collapsed")
             if st.button("✅ Submit Test", type="primary"):
                 chosen = {}
                 for q in st.session_state.apt_questions:
@@ -952,8 +1105,11 @@ elif page == "🧮 Aptitude Round":
                     chosen[q["id"]] = q["options"].index(pick) if pick in q["options"] else None
                 res = aptitude.grade(st.session_state.apt_questions, chosen)
                 db.add_aptitude_result(
-                    user["id"], st.session_state.get("apt_category", "all"),
-                    res["score"], res["total"], res["details"],
+                    user["id"],
+                    st.session_state.get("apt_category", "all"),
+                    res["score"],
+                    res["total"],
+                    res["details"],
                 )
                 st.session_state.apt_result = res
                 st.rerun()
@@ -967,7 +1123,7 @@ elif page == "🧮 Aptitude Round":
             st.divider()
             for i, d in enumerate(result["details"]):
                 icon = "✅" if d["correct"] else "❌"
-                with st.expander(f"{icon} Q{i+1}: {d['question']}"):
+                with st.expander(f"{icon} Q{i + 1}: {d['question']}"):
                     your = d["options"][d["your_answer"]] if d["your_answer"] is not None else "Not answered"
                     st.write(f"**Your answer:** {your}")
                     st.write(f"**Correct answer:** {d['options'][d['correct_answer']]}")
@@ -979,21 +1135,23 @@ elif page == "🧮 Aptitude Round":
 # ---------------------------------------------------------------------------
 elif page == "💻 Coding Round":
     st.title("💻 Coding Round")
-    st.write("Solve Python problems and get graded against test cases. "
-             "Use **Run tests** to practise, **Submit & save score** to record your result on the dashboard.")
+    st.write(
+        "Solve Python problems and get graded against test cases. "
+        "Use **Run tests** to practise, **Submit & save score** to record your result on the dashboard."
+    )
 
     if not coding.execution_enabled():
-        st.warning("Code execution is disabled on this deployment (CODE_EXEC=off). "
-                   "Run the app locally to use the coding round.")
+        st.warning("Code execution is disabled on this deployment (CODE_EXEC=off). Run the app locally to use the coding round.")
         st.stop()
 
     problems = coding.get_problems()
-    chosen = st.selectbox("Choose a problem", problems,
-                          format_func=lambda p: f"{p['id']} · {p['title']} ({p['difficulty']})")
+    chosen = st.selectbox("Choose a problem", problems, format_func=lambda p: f"{p['id']} · {p['title']} ({p['difficulty']})")
     st.markdown(f"**{chosen['title']}** — {chosen['statement']}")
-    st.caption("Allowed: plain Python and the standard library's math/string/collection tools. "
-               "Imports such as os, sys, subprocess, socket and calls such as eval, exec, open are blocked. "
-               f"Time limit: {coding.TIMEOUT_SECONDS} seconds.")
+    st.caption(
+        "Allowed: plain Python and the standard library's math/string/collection tools. "
+        "Imports such as os, sys, subprocess, socket and calls such as eval, exec, open are blocked. "
+        f"Time limit: {coding.TIMEOUT_SECONDS} seconds."
+    )
 
     code = st.text_area("Your solution", value=chosen["starter"], height=260, key=f"code_{chosen['id']}", max_chars=20000)
 
@@ -1006,8 +1164,9 @@ elif page == "💻 Coding Round":
             outcome = coding.run_submission(chosen, code)
         st.session_state.code_results[chosen["id"]] = outcome
         if submit_clicked and outcome["ok"]:
-            db.add_aptitude_result(user["id"], "coding", outcome["passed"], outcome["total"],
-                                   [{"problem": chosen["id"], "title": chosen["title"]}])
+            db.add_aptitude_result(
+                user["id"], "coding", outcome["passed"], outcome["total"], [{"problem": chosen["id"], "title": chosen["title"]}]
+            )
             st.toast("Score saved to your dashboard.")
 
     outcome = st.session_state.code_results.get(chosen["id"])
@@ -1020,9 +1179,15 @@ elif page == "💻 Coding Round":
             m2.metric("Score", f"{outcome['percent']}%")
             if outcome["passed"] == outcome["total"]:
                 st.success("All test cases passed!")
-            rows = [{"Input": ", ".join(repr(a) for a in c["args"]), "Expected": repr(c["expected"]),
-                     "Your output": c["got"], "Result": "✅ Pass" if c["ok"] else "❌ Fail"}
-                    for c in outcome["cases"]]
+            rows = [
+                {
+                    "Input": ", ".join(repr(a) for a in c["args"]),
+                    "Expected": repr(c["expected"]),
+                    "Your output": c["got"],
+                    "Result": "✅ Pass" if c["ok"] else "❌ Fail",
+                }
+                for c in outcome["cases"]
+            ]
             st.dataframe(pd.DataFrame(rows), width="stretch", hide_index=True)
 
 # ---------------------------------------------------------------------------
@@ -1035,6 +1200,7 @@ elif page == "📊 Progress Dashboard":
     apt_history = db.get_aptitude_results(user["id"])
 
     from modules import readiness as _readiness
+
     ready = _readiness.compute(user["id"])
     st.subheader(f"🎯 Placement readiness: {ready['score']}/100 ({ready['level']})")
     st.progress(min(int(ready["score"]), 100))
@@ -1061,8 +1227,12 @@ elif page == "📊 Progress Dashboard":
     with st.expander("⚙️ Practice preferences (feedback detail, learning pace, time limit)"):
         cur = user_prefs()
         p1, p2, p3 = st.columns(3)
-        fd = p1.selectbox("Feedback detail", ["detailed", "concise"], index=["detailed", "concise"].index(cur["feedback_detail"]), key="pref_fd")
-        pace = p2.selectbox("Learning pace", ["gentle", "standard", "fast"], index=["gentle", "standard", "fast"].index(cur["pace"]), key="pref_pace")
+        fd = p1.selectbox(
+            "Feedback detail", ["detailed", "concise"], index=["detailed", "concise"].index(cur["feedback_detail"]), key="pref_fd"
+        )
+        pace = p2.selectbox(
+            "Learning pace", ["gentle", "standard", "fast"], index=["gentle", "standard", "fast"].index(cur["pace"]), key="pref_pace"
+        )
         secs = p3.number_input("Pressure mode time limit (seconds)", 30, 600, int(cur["pressure_seconds"]), key="pref_secs")
         if st.button("Save preferences"):
             err = services.save_preferences(user["id"], fd, pace, secs)
@@ -1076,16 +1246,18 @@ elif page == "📊 Progress Dashboard":
         else:
             rows = []
             for n, session in enumerate(history, start=1):
-                rows.append({
-                    "Session": f"#{n}",
-                    "Date": session["timestamp"],
-                    "Role": session["role"],
-                    "Overall Score": session["summary"]["avg_overall_score"],
-                    "Relevance": session["summary"]["avg_relevance"],
-                    "Keyword Coverage": session["summary"]["avg_keyword_coverage"],
-                    "Confidence": session["summary"]["avg_confidence"],
-                    "Clarity": session["summary"]["avg_clarity"],
-                })
+                rows.append(
+                    {
+                        "Session": f"#{n}",
+                        "Date": session["timestamp"],
+                        "Role": session["role"],
+                        "Overall Score": session["summary"]["avg_overall_score"],
+                        "Relevance": session["summary"]["avg_relevance"],
+                        "Keyword Coverage": session["summary"]["avg_keyword_coverage"],
+                        "Confidence": session["summary"]["avg_confidence"],
+                        "Clarity": session["summary"]["avg_clarity"],
+                    }
+                )
             df = pd.DataFrame(rows)
 
             st.markdown("#### Score Trend Across Sessions")
@@ -1103,7 +1275,9 @@ elif page == "📊 Progress Dashboard":
             st.download_button(
                 "📄 Download full progress report (PDF with graphs)",
                 data=generate_progress_pdf(user["username"], history, apt_history),
-                file_name="interviewai_pro_progress_report.pdf", mime="application/pdf")
+                file_name="interviewai_pro_progress_report.pdf",
+                mime="application/pdf",
+            )
 
             st.markdown("#### Strengths & weaknesses across ALL sessions")
             dims = {
@@ -1134,11 +1308,18 @@ elif page == "📊 Progress Dashboard":
         if not apt_history:
             st.info("No aptitude or coding results yet. Try the 'Aptitude Round' or 'Coding Round' pages.")
         else:
-            adf = pd.DataFrame([{
-                "Attempt": f"#{n}", "Date": a["timestamp"],
-                "Section": {**aptitude.CATEGORY_LABELS, "coding": "Coding Assessment"}.get(a["category"], "All sections"),
-                "Score": f"{a['score']}/{a['total']}", "Percent": a["percent"],
-            } for n, a in enumerate(apt_history, start=1)])
+            adf = pd.DataFrame(
+                [
+                    {
+                        "Attempt": f"#{n}",
+                        "Date": a["timestamp"],
+                        "Section": {**aptitude.CATEGORY_LABELS, "coding": "Coding Assessment"}.get(a["category"], "All sections"),
+                        "Score": f"{a['score']}/{a['total']}",
+                        "Percent": a["percent"],
+                    }
+                    for n, a in enumerate(apt_history, start=1)
+                ]
+            )
             st.line_chart(adf.set_index("Attempt")[["Percent"]])
             st.dataframe(adf, width="stretch")
 
@@ -1163,8 +1344,9 @@ elif page == "📊 Progress Dashboard":
                     else:
                         st.error("Password is incorrect.")
         with st.expander("🗑️ Delete my history"):
-            confirm_hist = st.checkbox("I understand this permanently deletes all my interview and aptitude history.",
-                                       key="confirm_delete_history")
+            confirm_hist = st.checkbox(
+                "I understand this permanently deletes all my interview and aptitude history.", key="confirm_delete_history"
+            )
             if st.button("Delete my history", disabled=not confirm_hist):
                 db.delete_sessions(user["id"])
                 db.delete_aptitude_results(user["id"])
@@ -1178,8 +1360,7 @@ elif page == "📊 Progress Dashboard":
             if is_admin and admins_left < 1:
                 st.warning("You are the only administrator. Promote another user in the Admin Panel first.")
             else:
-                confirm_acc = st.checkbox("I understand this permanently deletes my account and all my data.",
-                                          key="confirm_delete_account")
+                confirm_acc = st.checkbox("I understand this permanently deletes my account and all my data.", key="confirm_delete_account")
                 if st.button("Delete my account", disabled=not confirm_acc):
                     db.delete_user(user["id"])
                     db.add_audit(user["username"], "account.delete", user["username"])
@@ -1192,9 +1373,7 @@ elif page == "📊 Progress Dashboard":
 # ---------------------------------------------------------------------------
 elif page == "🛠️ Admin Panel" and is_admin:
     st.title("🛠️ Admin Panel")
-    t_stats, t_q, t_users, t_cat = st.tabs(
-        ["📈 System stats", "❓ Questions", "👥 Users", "🗂️ Job categories"]
-    )
+    t_stats, t_q, t_users, t_cat = st.tabs(["📈 System stats", "❓ Questions", "👥 Users", "🗂️ Job categories"])
 
     with t_stats:
         s = db.get_stats()
@@ -1229,8 +1408,7 @@ elif page == "🛠️ Admin Panel" and is_admin:
                 if not (q_role.strip() and q_text.strip() and q_model.strip() and q_kw.strip()):
                     st.error("Role, question, model answer and at least one keyword are required.")
                 else:
-                    db.add_question(q_role, q_type, q_diff, q_text, q_model,
-                                    q_kw.split(","), created_by=user["id"])
+                    db.add_question(q_role, q_type, q_diff, q_text, q_model, q_kw.split(","), created_by=user["id"])
                     db.add_audit(user["username"], "question.add", q_role)
                     st.success("Question added. It will appear in new mock interviews for that role.")
                     st.rerun()
@@ -1244,10 +1422,8 @@ elif page == "🛠️ Admin Panel" and is_admin:
                 with st.form(f"edit_q_{q['id']}"):
                     e_role = st.text_input("Role", value=q["role"], max_chars=80)
                     e1, e2 = st.columns(2)
-                    e_type = e1.selectbox("Type", ["technical", "behavioral"],
-                                          index=["technical", "behavioral"].index(q["type"]))
-                    e_diff = e2.selectbox("Difficulty", ["easy", "medium", "hard"],
-                                          index=["easy", "medium", "hard"].index(q["difficulty"]))
+                    e_type = e1.selectbox("Type", ["technical", "behavioral"], index=["technical", "behavioral"].index(q["type"]))
+                    e_diff = e2.selectbox("Difficulty", ["easy", "medium", "hard"], index=["easy", "medium", "hard"].index(q["difficulty"]))
                     e_text = st.text_area("Question", value=q["question"], max_chars=2000)
                     e_model = st.text_area("Model answer", value=q["model_answer"], max_chars=6000)
                     e_kw = st.text_input("Keywords (comma-separated)", value=", ".join(q["keywords"]), max_chars=1000)

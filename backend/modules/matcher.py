@@ -11,8 +11,8 @@ import re
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
-SKILL_WEIGHT = 0.8   # match score = 80% skill overlap
-TEXT_WEIGHT = 0.2    #             + 20% calibrated TF-IDF text similarity
+SKILL_WEIGHT = 0.8  # match score = 80% skill overlap
+TEXT_WEIGHT = 0.2  #             + 20% calibrated TF-IDF text similarity
 # A whole resume compared with a short job description almost never reaches a cosine similarity above
 # about 0.20-0.30, even for a perfect candidate. Used raw, that capped scores around 35-60%. So the cosine is
 # calibrated: 0.20 or more counts as a full text match (the same idea as RELEVANCE_FULL_MARKS_AT for answers).
@@ -60,7 +60,7 @@ def resume_jd_match(resume_text, jd_text, resume_skills, jd_skills):
     extra = [s for s in resume_skills if s not in jd_set]
 
     cosine = tfidf_similarity(resume_text, jd_text)
-    tfidf_score = round(100 * cosine, 1)                                  # raw cosine similarity
+    tfidf_score = round(100 * cosine, 1)  # raw cosine similarity
     text_match = round(min(100.0, 100 * cosine / TFIDF_FULL_MARKS_AT), 1)  # calibrated 0-100
     warning = None
     if jd_skills:
@@ -69,8 +69,10 @@ def resume_jd_match(resume_text, jd_text, resume_skills, jd_skills):
     else:
         skill_overlap = 0.0
         final = text_match
-        warning = ("No recognisable skills were found in the job description, so the score "
-                   "uses text similarity only. Paste a fuller job description for a better result.")
+        warning = (
+            "No recognisable skills were found in the job description, so the score "
+            "uses text similarity only. Paste a fuller job description for a better result."
+        )
 
     return {
         "final_score": min(final, 100.0),

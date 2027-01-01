@@ -17,8 +17,8 @@ import os
 from functools import lru_cache
 
 MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
-FULL_MARKS_AT = 0.65     # cosine similarity of embeddings counted as full relevance
-_MODEL_OVERRIDE = None   # tests inject a fake model here
+FULL_MARKS_AT = 0.65  # cosine similarity of embeddings counted as full relevance
+_MODEL_OVERRIDE = None  # tests inject a fake model here
 
 
 def _setting():
@@ -26,6 +26,7 @@ def _setting():
     if not val:
         try:
             import streamlit as st
+
             val = str(st.secrets.get("SEMANTIC_SCORING", "")).strip().lower()
         except Exception:
             val = ""
@@ -35,7 +36,7 @@ def _setting():
 @lru_cache(maxsize=1)
 def _load_model():
     try:
-        from sentence_transformers import SentenceTransformer   # optional dependency
+        from sentence_transformers import SentenceTransformer  # optional dependency
     except ImportError as e:
         raise RuntimeError("sentence-transformers is not installed") from e
     return SentenceTransformer(MODEL_NAME)

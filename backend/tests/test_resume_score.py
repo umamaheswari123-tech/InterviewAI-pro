@@ -1,20 +1,28 @@
 """Standalone resume score: rules, calibration and role suggestions.   python backend/tests/test_resume_score.py"""
+
 import os, sys, tempfile
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, ROOT); os.chdir(ROOT)
+sys.path.insert(0, ROOT)
+os.chdir(ROOT)
 os.environ["DATABASE_URL"] = os.environ.get("TEST_DATABASE_URL") or ("sqlite:///" + os.path.join(tempfile.mkdtemp(), "rs.db"))
-if os.environ.get("TEST_DATABASE_URL"):                       # run against a real PostgreSQL / MySQL: start from empty tables
+if os.environ.get("TEST_DATABASE_URL"):  # run against a real PostgreSQL / MySQL: start from empty tables
     from modules import db as _db0
+
     _db0.metadata.drop_all(_db0.engine)
 from modules import db, services
 from modules.resume_parser import extract_skills, load_skill_taxonomy
 from modules.resume_score import domain_profile, score_resume, suggest_roles
+
 db.init_db()
 P = 0
+
+
 def check(c, m):
     global P
     assert c, "FAILED: " + m
     P += 1
+
 
 GOOD = """JANE DOE
 Hyderabad | +91 98765 43210 | jane.doe@gmail.com
@@ -47,22 +55,32 @@ Won first prize in a college hackathon among 40 teams.
 """
 WEAK = "Ravi Kumar\nI am a hard working student. I am responsible for many things and I worked on some projects.\nSkills: C, Java\n"
 all_sk, tax = load_skill_taxonomy()
+
+
 def score(t):
     return score_resume(t, extract_skills(t, all_sk), None, tax)
+
 
 g, w = score(GOOD), score(WEAK)
 check(g["score"] >= 85 and g["grade"] == "Excellent", f"a complete resume scores high ({g['score']})")
 check(w["score"] <= 30 and w["grade"] == "Weak", f"a thin resume scores low ({w['score']})")
 check(len(g["categories"]) == 6 and sum(c["max"] for c in g["categories"]) == 100, "6 categories worth 100 points")
 for c in g["categories"] + w["categories"]:
-    check(all(k["status"] in ("pass", "warn", "fail") and k["why"] and 0 <= k["points"] <= k["max"] for k in c["checks"]), f"{c['name']}: every check has a status, a reason and valid points")
-    check(all((k["fix"] is None) == (k["status"] == "pass") for k in c["checks"]), f"{c['name']}: a fix is given exactly when a check is not fully passed")
+    check(
+        all(k["status"] in ("pass", "warn", "fail") and k["why"] and 0 <= k["points"] <= k["max"] for k in c["checks"]),
+        f"{c['name']}: every check has a status, a reason and valid points",
+    )
+    check(
+        all((k["fix"] is None) == (k["status"] == "pass") for k in c["checks"]),
+        f"{c['name']}: a fix is given exactly when a check is not fully passed",
+    )
 check(w["top_fixes"] and len(w["top_fixes"]) <= 5, "weak resume gets up to 5 priority fixes")
 check(not g["top_fixes"] or len(g["top_fixes"]) <= 5, "good resume gets few fixes")
 # years, phone numbers and CGPA must not count as measurable results
 nometrics = GOOD
 for line in [l for l in GOOD.splitlines() if any(ch.isdigit() for ch in l) and l.startswith("-")]:
     import re
+
     nometrics = nometrics.replace(line, re.sub(r"\d+", "", line))
 nm = score(nometrics)
 metrics_check = [k for c in nm["categories"] for k in c["checks"] if k["name"] == "Measurable results"][0]
@@ -89,14 +107,20 @@ for d in {c["domain"] for c in cats if c["domain"] != "Other"}:
 
 # soft skills are not counted as missing technical skills
 soft = services.analyze_resume(GOOD.encode(), "r.txt", "Need Python, SQL and strong communication and teamwork.")["result"]
-check("communication" not in soft["missing_skills"] and "communication" in soft["soft_skills_in_job"], "soft skills are reported separately")
+check(
+    "communication" not in soft["missing_skills"] and "communication" in soft["soft_skills_in_job"], "soft skills are reported separately"
+)
 
 # role suggestions
 sug = suggest_roles(extract_skills(GOOD, all_sk), cats, all_sk, k=5)
 check(len(sug) == 5 and sug == sorted(sug, key=lambda r: (-r["match"], r["role"])), "suggestions sorted by match")
-check(any(r["role"] in ("Python Developer", "Backend Developer", "Full Stack Developer", "Data Scientist") for r in sug[:3]), f"sensible top roles: {[r['role'] for r in sug[:3]]}")
+check(
+    any(r["role"] in ("Python Developer", "Backend Developer", "Full Stack Developer", "Data Scientist") for r in sug[:3]),
+    f"sensible top roles: {[r['role'] for r in sug[:3]]}",
+)
 check(len(cats) >= 60 and len({c["domain"] for c in cats}) >= 12, f"{len(cats)} roles in {len({c['domain'] for c in cats})} domains")
 from modules.resume_parser import clean_pdf_text
+
 check(clean_pdf_text("(cid:127) Built x") == "\u2022 Built x", "PDF bullets given as (cid:127) become real bullets")
 check("\uf0b7" not in clean_pdf_text("a \uf0b7 b") and "\ue000" not in clean_pdf_text("\ue000x"), "private-use icon glyphs are removed")
 print(f"All {P} resume score checks passed.")

@@ -1,6 +1,7 @@
 """Additional endpoints: account recovery, resume history and report, readiness, spaced revision,
 placement simulation, admin import/analytics/password reset and the optional AI coach.
 Registered from api/main.py with register(app, current_user, admin_user)."""
+
 import secrets
 import string
 from typing import Optional
@@ -94,8 +95,9 @@ def register(app, current_user, admin_user, faculty_user):
         if not item:
             raise HTTPException(404, "Analysis not found.")
         pdf = pdf_report.generate_resume_pdf(item["analysis"], item["filename"])
-        return Response(pdf, media_type="application/pdf",
-                        headers={"Content-Disposition": f'attachment; filename="resume_report_{analysis_id}.pdf"'})
+        return Response(
+            pdf, media_type="application/pdf", headers={"Content-Disposition": f'attachment; filename="resume_report_{analysis_id}.pdf"'}
+        )
 
     # ------------------------------------------------------------ readiness + simulation
     @app.get("/api/readiness")
@@ -111,8 +113,11 @@ def register(app, current_user, admin_user, faculty_user):
             raise HTTPException(400, "Complete at least one round.")
         total = sum(weights[k] for k in done)
         score = round(sum(weights[k] * v for k, v in done.items()) / total)
-        result = {"score": score, "rounds": [{"name": k, "value": round(v, 1), "weight": weights[k]} for k, v in done.items()],
-                  "skipped": [k for k, v in parts.items() if v is None]}
+        result = {
+            "score": score,
+            "rounds": [{"name": k, "value": round(v, 1), "weight": weights[k]} for k, v in done.items()],
+            "skipped": [k for k, v in parts.items() if v is None],
+        }
         db.save_simulation(user["id"], result)
         return {**result, "readiness": readiness.compute(user["id"])}
 
@@ -128,7 +133,7 @@ def register(app, current_user, admin_user, faculty_user):
             q = services.find_question(it["question_id"])
             if q:
                 items.append({**services.public_question(q), "last_score": it["last_score"], "reps": it["reps"]})
-            else:                                    # question was removed by an admin
+            else:  # question was removed by an admin
                 db.revision_delete(user["id"], it["question_id"])
         return {"counts": revision.counts(user["id"]), "items": items}
 
@@ -161,6 +166,7 @@ def register(app, current_user, admin_user, faculty_user):
     # ------------------------------------------------------------ faculty batch view (scores only, never answers or resume text)
     def _batch_rows():
         from datetime import datetime, timedelta
+
         now = datetime.now()
         rows = []
         for u in db.list_users():
@@ -176,11 +182,21 @@ def register(app, current_user, admin_user, faculty_user):
             except ValueError:
                 inactive = False
             rd = readiness.compute(u["id"], now)
-            rows.append({"username": u["username"], "interviews": len(sess),
-                         "avg_interview": round(sum(s["summary"].get("avg_overall_score", 0) for s in sess[-5:]) / len(sess[-5:]), 1) if sess else None,
-                         "aptitude_tests": len(apt), "resume_score": res[-1]["score"] if res else None,
-                         "readiness": rd["score"] if rd["coverage"] else None, "level": rd["level"],
-                         "last_active": last, "inactive": inactive})
+            rows.append(
+                {
+                    "username": u["username"],
+                    "interviews": len(sess),
+                    "avg_interview": round(sum(s["summary"].get("avg_overall_score", 0) for s in sess[-5:]) / len(sess[-5:]), 1)
+                    if sess
+                    else None,
+                    "aptitude_tests": len(apt),
+                    "resume_score": res[-1]["score"] if res else None,
+                    "readiness": rd["score"] if rd["coverage"] else None,
+                    "level": rd["level"],
+                    "last_active": last,
+                    "inactive": inactive,
+                }
+            )
         return rows
 
     @app.get("/api/faculty/batch")
@@ -190,16 +206,36 @@ def register(app, current_user, admin_user, faculty_user):
         buckets = {"0-39": 0, "40-59": 0, "60-79": 0, "80-100": 0}
         for v in scored:
             buckets["0-39" if v < 40 else "40-59" if v < 60 else "60-79" if v < 80 else "80-100"] += 1
-        return {"students": rows, "summary": {"total": len(rows), "inactive": sum(1 for r in rows if r["inactive"]),
-                "avg_readiness": round(sum(scored) / len(scored), 1) if scored else None, "distribution": buckets,
-                "needs_attention": [r["username"] for r in rows if r["inactive"] or (r["readiness"] is not None and r["readiness"] < 40)][:20]}}
+        return {
+            "students": rows,
+            "summary": {
+                "total": len(rows),
+                "inactive": sum(1 for r in rows if r["inactive"]),
+                "avg_readiness": round(sum(scored) / len(scored), 1) if scored else None,
+                "distribution": buckets,
+                "needs_attention": [r["username"] for r in rows if r["inactive"] or (r["readiness"] is not None and r["readiness"] < 40)][
+                    :20
+                ],
+            },
+        }
 
     @app.get("/api/faculty/batch.csv")
     def faculty_batch_csv(user=Depends(faculty_user)):
         import csv
         import io
+
         buf = io.StringIO()
-        cols = ["username", "interviews", "avg_interview", "aptitude_tests", "resume_score", "readiness", "level", "last_active", "inactive"]
+        cols = [
+            "username",
+            "interviews",
+            "avg_interview",
+            "aptitude_tests",
+            "resume_score",
+            "readiness",
+            "level",
+            "last_active",
+            "inactive",
+        ]
         w = csv.DictWriter(buf, fieldnames=cols)
         w.writeheader()
         for r in _batch_rows():

@@ -45,13 +45,34 @@ WEIGHTS = {"relevance": 0.35, "coverage": 0.25, "confidence": 0.20, "clarity": 0
 # exceeds ~0.5 even for an excellent answer, so 0.45 or more counts as full relevance.
 RELEVANCE_FULL_MARKS_AT = 0.45
 
-FILLERS = ["um", "umm", "uh", "uhh", "erm", "you know", "i mean", "basically", "literally",
-           "sort of", "kind of"]
-HEDGES = ["i think", "i guess", "maybe", "probably", "not sure", "i don't know", "i dont know",
-          "perhaps", "might be", "i believe", "i suppose"]
-EXAMPLE_MARKERS = ["for example", "for instance", "such as", "e.g.", "in my project",
-                   "in my internship", "i built", "i implemented", "i developed", "i designed",
-                   "i used", "when i"]
+FILLERS = ["um", "umm", "uh", "uhh", "erm", "you know", "i mean", "basically", "literally", "sort of", "kind of"]
+HEDGES = [
+    "i think",
+    "i guess",
+    "maybe",
+    "probably",
+    "not sure",
+    "i don't know",
+    "i dont know",
+    "perhaps",
+    "might be",
+    "i believe",
+    "i suppose",
+]
+EXAMPLE_MARKERS = [
+    "for example",
+    "for instance",
+    "such as",
+    "e.g.",
+    "in my project",
+    "in my internship",
+    "i built",
+    "i implemented",
+    "i developed",
+    "i designed",
+    "i used",
+    "when i",
+]
 
 
 # ---------------------------------------------------------------------------
@@ -68,30 +89,90 @@ def _load_bank():
 ALIAS_ROLES = {
     "Backend Developer": {
         "from": ["Python Developer", "Java Developer", "Full Stack Developer"],
-        "skills": ["rest api", "sql", "mysql", "postgresql", "mongodb", "nosql", "dbms", "redis", "node.js",
-                   "express", "flask", "fastapi", "spring boot", "hibernate", "sqlalchemy", "system design",
-                   "microservices", "multithreading", "design patterns"]},
-    "Frontend Developer": {
-        "from": ["Full Stack Developer"],
-        "skills": ["html", "css", "javascript", "react", "typescript"]},
+        "skills": [
+            "rest api",
+            "sql",
+            "mysql",
+            "postgresql",
+            "mongodb",
+            "nosql",
+            "dbms",
+            "redis",
+            "node.js",
+            "express",
+            "flask",
+            "fastapi",
+            "spring boot",
+            "hibernate",
+            "sqlalchemy",
+            "system design",
+            "microservices",
+            "multithreading",
+            "design patterns",
+        ],
+    },
+    "Frontend Developer": {"from": ["Full Stack Developer"], "skills": ["html", "css", "javascript", "react", "typescript"]},
     "Data Scientist": {
         "from": ["ML Engineer", "Data Analyst"],
-        "skills": ["machine learning", "statistics", "scikit-learn", "regression", "classification", "clustering",
-                   "feature engineering", "model evaluation", "pandas", "numpy", "data analysis", "eda",
-                   "data cleaning", "data visualization", "deep learning"]},
+        "skills": [
+            "machine learning",
+            "statistics",
+            "scikit-learn",
+            "regression",
+            "classification",
+            "clustering",
+            "feature engineering",
+            "model evaluation",
+            "pandas",
+            "numpy",
+            "data analysis",
+            "eda",
+            "data cleaning",
+            "data visualization",
+            "deep learning",
+        ],
+    },
     "AI/NLP Engineer": {
         "from": ["ML Engineer"],
-        "skills": ["nlp", "deep learning", "neural networks", "transformers", "llm", "tf-idf", "nltk", "spacy",
-                   "tensorflow", "pytorch", "keras", "hugging face", "machine learning"]},
+        "skills": [
+            "nlp",
+            "deep learning",
+            "neural networks",
+            "transformers",
+            "llm",
+            "tf-idf",
+            "nltk",
+            "spacy",
+            "tensorflow",
+            "pytorch",
+            "keras",
+            "hugging face",
+            "machine learning",
+        ],
+    },
     "Cloud Engineer": {
         "from": ["DevOps Engineer"],
-        "skills": ["aws", "azure", "gcp", "docker", "kubernetes", "linux", "terraform",
-                   "infrastructure as code", "monitoring", "ci/cd"]},
+        "skills": ["aws", "azure", "gcp", "docker", "kubernetes", "linux", "terraform", "infrastructure as code", "monitoring", "ci/cd"],
+    },
     "Software Engineer (General)": {
         "from": ["Python Developer", "Java Developer", "Full Stack Developer"],
-        "skills": ["data structures", "algorithms", "oop", "operating systems", "dbms", "computer networks",
-                   "design patterns", "system design", "multithreading", "unit testing", "git", "java", "python",
-                   "javascript"]},
+        "skills": [
+            "data structures",
+            "algorithms",
+            "oop",
+            "operating systems",
+            "dbms",
+            "computer networks",
+            "design patterns",
+            "system design",
+            "multithreading",
+            "unit testing",
+            "git",
+            "java",
+            "python",
+            "javascript",
+        ],
+    },
 }
 
 
@@ -110,8 +191,7 @@ def role_pool(role):
     if role in ALIAS_ROLES:
         spec = ALIAS_ROLES[role]
         wanted = set(spec["skills"])
-        pool = [q for q in bank if q["role"] in spec["from"]
-                and (q["type"] == "behavioral" or wanted & set(q.get("skills", [])))]
+        pool = [q for q in bank if q["role"] in spec["from"] and (q["type"] == "behavioral" or wanted & set(q.get("skills", [])))]
         return [dict(q, role=role) for q in pool]
     return [dict(q) for q in bank if q["role"] == role]
 
@@ -126,9 +206,7 @@ def role_source_note(role):
 def get_questions(role, category="all", n=3, difficulty="all"):
     """Random selection of up to n questions matching role / type / difficulty."""
     pool = [
-        q for q in role_pool(role)
-        if category in (None, "all", q["type"])
-        and difficulty in (None, "all", q.get("difficulty", "medium"))
+        q for q in role_pool(role) if category in (None, "all", q["type"]) and difficulty in (None, "all", q.get("difficulty", "medium"))
     ]
     random.shuffle(pool)
     return pool[: max(0, int(n))]
@@ -194,6 +272,7 @@ def _confidence(answer):
 def _flesch(text):
     try:
         import textstat
+
         return float(textstat.flesch_reading_ease(text))
     except Exception:  # textstat missing: simple syllable-free approximation
         sentences = max(1, len(re.findall(r"[.!?]+", text)) or 1)
@@ -223,8 +302,16 @@ def _clarity(answer):
 # Public evaluation
 # ---------------------------------------------------------------------------
 MAX_ANSWER_CHARS = 6000
-_SPEECH_KEYS = ("duration_s", "speaking_s", "pause_ratio", "pause_count", "long_pause_count",
-                "longest_pause_s", "mean_volume_db", "volume_variation_db")
+_SPEECH_KEYS = (
+    "duration_s",
+    "speaking_s",
+    "pause_ratio",
+    "pause_count",
+    "long_pause_count",
+    "longest_pause_s",
+    "mean_volume_db",
+    "volume_variation_db",
+)
 
 
 def _speech_ok(speech):
@@ -248,28 +335,39 @@ _STAR_CUES = {
 
 
 def _empty_result(question, base):
-    base.update({
-        "overall_score": 0.0, "relevance_score": 0.0, "keyword_coverage": 0.0,
-        "confidence_score": 0.0, "clarity_score": 0.0,
-        "matched_keywords": [], "missed_keywords": list(question.get("keywords", []) or []),
-        "feedback": ["No answer was provided. Even a short attempt earns partial credit — "
-                     "try to state the core idea, then add an example."],
-    })
+    base.update(
+        {
+            "overall_score": 0.0,
+            "relevance_score": 0.0,
+            "keyword_coverage": 0.0,
+            "confidence_score": 0.0,
+            "clarity_score": 0.0,
+            "matched_keywords": [],
+            "missed_keywords": list(question.get("keywords", []) or []),
+            "feedback": [
+                "No answer was provided. Even a short attempt earns partial credit — try to state the core idea, then add an example."
+            ],
+        }
+    )
     return base
 
 
 def _overall_score(relevance, coverage, confidence, clarity):
     """Delivery counts only as much as the answer is on-topic, so fluent but irrelevant cannot score well."""
     gate = min(1.0, 0.3 + relevance / 50.0)
-    return (WEIGHTS["relevance"] * relevance + WEIGHTS["coverage"] * coverage
-            + gate * (WEIGHTS["confidence"] * confidence + WEIGHTS["clarity"] * clarity))
+    return (
+        WEIGHTS["relevance"] * relevance
+        + WEIGHTS["coverage"] * coverage
+        + gate * (WEIGHTS["confidence"] * confidence + WEIGHTS["clarity"] * clarity)
+    )
 
 
 def _content_feedback(relevance, matched, missed):
     out = []
     if relevance < 40:
-        out.append("Your answer drifts from what the question asks. Start by directly "
-                   "defining or answering the core question, then expand.")
+        out.append(
+            "Your answer drifts from what the question asks. Start by directly defining or answering the core question, then expand."
+        )
     elif relevance >= 75:
         out.append("Strong, on-topic answer that closely follows the expected explanation.")
     if missed:
@@ -304,8 +402,7 @@ def _star_feedback(answer):
 
 def _speech_fields(comm):
     """The voice-delivery numbers that are stored with an answer."""
-    fields = {k: comm[k] for k in ("duration_s", "wpm", "pace_label", "pause_count",
-                                   "longest_pause_s", "pause_ratio", "mean_volume_db")}
+    fields = {k: comm[k] for k in ("duration_s", "wpm", "pace_label", "pause_count", "longest_pause_s", "pause_ratio", "mean_volume_db")}
     fields.update({k: comm[k] for k in ("pitch_mean_hz", "pitch_variation_st", "tone_label") if k in comm})
     return fields
 
@@ -313,6 +410,7 @@ def _speech_fields(comm):
 def _add_insights(result, answer, behavioral):
     from modules.nlp_insights import answer_insights
     from modules.quality_model import predict_quality
+
     insights = answer_insights(answer, behavioral=behavioral)
     result["insights"] = insights
     result["feedback"] = result["feedback"] + insights["tips"]
@@ -325,7 +423,7 @@ def evaluate_answer(question, answer, speech=None):
     """`speech` (optional) is the dict returned by speech_analysis.analyze_audio for a voice answer."""
     answer = (answer or "").replace("\x00", " ").strip()[:MAX_ANSWER_CHARS]
     if not _speech_ok(speech):
-        speech = None          # ignore a broken audio summary instead of crashing
+        speech = None  # ignore a broken audio summary instead of crashing
     base = {"question": question["question"], "question_id": question.get("id")}
     if not answer:
         return _empty_result(question, base)
@@ -349,11 +447,18 @@ def evaluate_answer(question, answer, speech=None):
         overall = 0.9 * overall + 0.1 * comm["communication_score"]
         feedback.extend(comm["feedback"])
 
-    base.update({
-        "overall_score": round(overall, 1), "relevance_score": relevance,
-        "keyword_coverage": coverage, "confidence_score": confidence, "clarity_score": clarity,
-        "matched_keywords": matched, "missed_keywords": missed, "feedback": feedback,
-    })
+    base.update(
+        {
+            "overall_score": round(overall, 1),
+            "relevance_score": relevance,
+            "keyword_coverage": coverage,
+            "confidence_score": confidence,
+            "clarity_score": clarity,
+            "matched_keywords": matched,
+            "missed_keywords": missed,
+            "feedback": feedback,
+        }
+    )
     if comm:
         base["communication_score"] = comm["communication_score"]
         base["speech"] = _speech_fields(comm)
@@ -363,10 +468,17 @@ def evaluate_answer(question, answer, speech=None):
 
 def summarize_session(evaluations):
     if not evaluations:
-        return {"avg_overall_score": 0.0, "avg_relevance": 0.0, "avg_keyword_coverage": 0.0,
-                "avg_confidence": 0.0, "avg_clarity": 0.0,
-                "strongest_question": "—", "strongest_score": 0.0,
-                "weakest_question": "—", "weakest_score": 0.0}
+        return {
+            "avg_overall_score": 0.0,
+            "avg_relevance": 0.0,
+            "avg_keyword_coverage": 0.0,
+            "avg_confidence": 0.0,
+            "avg_clarity": 0.0,
+            "strongest_question": "—",
+            "strongest_score": 0.0,
+            "weakest_question": "—",
+            "weakest_score": 0.0,
+        }
 
     def avg(key):
         return round(sum(e[key] for e in evaluations) / len(evaluations), 1)
@@ -375,10 +487,15 @@ def summarize_session(evaluations):
     worst = min(evaluations, key=lambda e: e["overall_score"])
     voice = [e["communication_score"] for e in evaluations if "communication_score" in e]
     extra = {"avg_communication": round(sum(voice) / len(voice), 1), "voice_answers": len(voice)} if voice else {}
-    return {**extra,
-        "avg_overall_score": avg("overall_score"), "avg_relevance": avg("relevance_score"),
-        "avg_keyword_coverage": avg("keyword_coverage"), "avg_confidence": avg("confidence_score"),
+    return {
+        **extra,
+        "avg_overall_score": avg("overall_score"),
+        "avg_relevance": avg("relevance_score"),
+        "avg_keyword_coverage": avg("keyword_coverage"),
+        "avg_confidence": avg("confidence_score"),
         "avg_clarity": avg("clarity_score"),
-        "strongest_question": best["question"], "strongest_score": best["overall_score"],
-        "weakest_question": worst["question"], "weakest_score": worst["overall_score"],
+        "strongest_question": best["question"],
+        "strongest_score": best["overall_score"],
+        "weakest_question": worst["question"],
+        "weakest_score": worst["overall_score"],
     }

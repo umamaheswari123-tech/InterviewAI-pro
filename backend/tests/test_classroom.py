@@ -1,4 +1,5 @@
 """Classes, assignments and human review of the scorer."""
+
 from test_phase1 import c_factory, ok, register, done
 
 from api.classroom import spearman
@@ -8,6 +9,7 @@ with c_factory() as c:
     second, t2 = register(c, "teacher2")
     stu, s = register(c, "learner")
     from modules import db
+
     db.set_user_role(t["id"], "faculty")
     db.set_user_role(t2["id"], "faculty")
 
@@ -40,8 +42,14 @@ with c_factory() as c:
     report = c.get("/api/review/report", headers=teacher).json()
     ok(report["rated_by_two"] == 1 and report["scorer_vs_humans"] is None, "no figure from too little data")
     ok(spearman([1, 2, 3], [10, 20, 30]) == 1 and spearman([1, 2, 3], [3, 2, 1]) == -1 and spearman([1, 1], [1, 2]) is None, "correlation")
-    prop = {"role": "Python Developer", "type": "technical", "difficulty": "easy", "question": "What is a set?",
-            "model_answer": "An unordered collection of unique items.", "keywords": "unique"}
+    prop = {
+        "role": "Python Developer",
+        "type": "technical",
+        "difficulty": "easy",
+        "question": "What is a set?",
+        "model_answer": "An unordered collection of unique items.",
+        "keywords": "unique",
+    }
     ok(c.post("/api/faculty/questions", json=prop, headers=stu).status_code == 403, "students cannot propose")
     ok(c.post("/api/faculty/questions", json=prop, headers=teacher).status_code == 200, "faculty proposes")
     ok(db.list_questions()[-1]["active"] == 0, "waits for approval")
@@ -52,7 +60,11 @@ with c_factory() as c:
     c.put("/api/review/consent", json={"allow": False}, headers=stu)
     ok("answer_text" not in str(db.get_sessions(s["id"])), "withdrawing removes stored answers")
     c.delete("/api/me/history", headers=stu)
-    ok(c.get("/api/review/report", headers=teacher).json()["rated_by_two"] == 0 and not db.engine.connect().execute(db.ratings.select()).all(), "ratings removed")
+    ok(
+        c.get("/api/review/report", headers=teacher).json()["rated_by_two"] == 0
+        and not db.engine.connect().execute(db.ratings.select()).all(),
+        "ratings removed",
+    )
     ok(c.delete(f"/api/classes/{cid}", headers=teacher).status_code == 200, "delete class")
     ok(c.delete("/api/me", headers=stu).status_code == 200, "delete account")
 

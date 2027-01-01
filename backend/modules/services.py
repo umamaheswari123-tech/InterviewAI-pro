@@ -12,8 +12,7 @@ from modules.resources import get_resources, practice_topics
 from modules.resume_entities import extract_profile
 from modules.resume_link import build_weights, infer_level, rank_questions
 from modules.resume_score import domain_profile, score_resume, suggest_roles
-from modules.resume_parser import (categorize_skills, extract_skills, extract_text,
-                                   load_skill_taxonomy)
+from modules.resume_parser import categorize_skills, extract_skills, extract_text, load_skill_taxonomy
 
 
 # ---------------------------------------------------------------- resume
@@ -39,8 +38,7 @@ def resolve_target(jd_text="", role="", domain="", categories=None):
     if domain:
         skills = domain_profile(domain, categories, all_skills)
         if skills:
-            return {"source": "job domain", "label": domain,
-                    "jd_text": f"Typical skills for {domain} roles: " + ", ".join(skills) + "."}
+            return {"source": "job domain", "label": domain, "jd_text": f"Typical skills for {domain} roles: " + ", ".join(skills) + "."}
     return None
 
 
@@ -49,15 +47,17 @@ def analyze_resume(file, filename, jd_text="", role="", domain=""):
     description, role or domain is given. Raises ValueError for unreadable/too-short resumes."""
     resume_text = extract_text(file, filename)
     if len(resume_text.strip()) < 20:
-        raise ValueError("Could not extract readable text from this file — it may be a scanned/image-based "
-                         "PDF with no selectable text. Export your resume as a text-based PDF or DOCX.")
+        raise ValueError(
+            "Could not extract readable text from this file — it may be a scanned/image-based "
+            "PDF with no selectable text. Export your resume as a text-based PDF or DOCX."
+        )
     all_skills, taxonomy = load_skill_taxonomy()
     resume_skills = extract_skills(resume_text, all_skills)
     profile = extract_profile(resume_text)
     level, level_reason = infer_level(resume_text, profile)
     try:
         categories = db.list_categories()
-    except Exception:                          # a database problem must never block the resume score
+    except Exception:  # a database problem must never block the resume score
         categories = []
     target = resolve_target(jd_text, role, domain, categories)
 
@@ -65,7 +65,7 @@ def analyze_resume(file, filename, jd_text="", role="", domain=""):
     if target:
         soft = set(taxonomy.get("Soft Skills", []))
         jd_all = extract_skills(target["jd_text"], all_skills)
-        jd_skills = [s for s in jd_all if s not in soft]            # technical skills decide the match
+        jd_skills = [s for s in jd_all if s not in soft]  # technical skills decide the match
         tech_resume = [s for s in resume_skills if s not in soft]
         result = resume_jd_match(resume_text, target["jd_text"], tech_resume, jd_skills)
         result["soft_skills_in_job"] = [s for s in jd_all if s in soft]
@@ -90,23 +90,29 @@ def analyze_resume(file, filename, jd_text="", role="", domain=""):
 def analyze_and_save(user_id, file, filename, jd_text="", role="", domain=""):
     """analyze_resume + store it in the user's history + compare with the previous analysis."""
     from modules.bullet_tips import bullet_tips
+
     out = analyze_resume(file, filename, jd_text, role, domain)
     resume_text = extract_text(file, filename)
     out["bullet_tips"] = bullet_tips(resume_text)
     from modules.ats_preview import ats_preview
+
     gap = None
     if (filename or "").lower().endswith(".pdf"):
         from modules.resume_parser import pdf_layout_hint
+
         gap = pdf_layout_hint(file if isinstance(file, (bytes, bytearray)) else getattr(file, "getvalue", lambda: b"")())
     out["ats_preview"] = ats_preview(resume_text, out["resume_skills"], gap)
     prev = db.list_resume_analyses(user_id)
     try:
         aid = db.save_resume_analysis(user_id, filename, out)
-    except Exception:                                  # history is a bonus, never block the analysis
+    except Exception:  # history is a bonus, never block the analysis
         aid = None
-    out["history"] = {"id": aid, "previous_score": prev[-1]["score"] if prev else None,
-                      "delta": (out["resume_score"]["score"] - prev[-1]["score"]) if prev else None,
-                      "count": len(prev) + (1 if aid else 0)}
+    out["history"] = {
+        "id": aid,
+        "previous_score": prev[-1]["score"] if prev else None,
+        "delta": (out["resume_score"]["score"] - prev[-1]["score"]) if prev else None,
+        "count": len(prev) + (1 if aid else 0),
+    }
     return out
 
 
@@ -115,6 +121,7 @@ def import_questions_csv(text, admin_id):
     (keywords separated by ; or |). Returns {'added': n, 'errors': [...]}; bad rows are skipped, never fatal."""
     import csv
     import io
+
     text = text.replace("\x00", " ").lstrip("\ufeff")
     try:
         reader = csv.DictReader(io.StringIO(text))
@@ -126,7 +133,7 @@ def import_questions_csv(text, admin_id):
         raise ValueError("CSV needs the columns: role, type, difficulty, question, model_answer, keywords")
     added, errors = 0, []
     rows = iter(reader)
-    for i in range(2, 502):                    # at most 500 data rows
+    for i in range(2, 502):  # at most 500 data rows
         try:
             row = next(rows)
         except StopIteration:
@@ -134,7 +141,7 @@ def import_questions_csv(text, admin_id):
         except csv.Error as e:
             errors.append(f"Row {i}: unreadable line ({e})")
             break
-        row = {k: v for k, v in row.items() if k is not None}      # extra cells in a row have no column name
+        row = {k: v for k, v in row.items() if k is not None}  # extra cells in a row have no column name
         row = {(k or "").strip().lower(): (v if isinstance(v, str) else "").strip() for k, v in row.items()}
         kws = [k.strip() for k in row["keywords"].replace("|", ";").split(";") if k.strip()]
         try:
@@ -142,8 +149,9 @@ def import_questions_csv(text, admin_id):
                 raise ValueError("type must be technical/behavioral and difficulty easy/medium/hard")
             if not (row["role"] and len(row["question"]) >= 10 and len(row["model_answer"]) >= 20 and kws):
                 raise ValueError("role, a question (10+ chars), a model answer (20+ chars) and keywords are required")
-            db.add_question(row["role"][:80], row["type"], row["difficulty"], row["question"][:500],
-                            row["model_answer"][:3000], kws[:12], admin_id)
+            db.add_question(
+                row["role"][:80], row["type"], row["difficulty"], row["question"][:500], row["model_answer"][:3000], kws[:12], admin_id
+            )
             added += 1
         except Exception as e:
             errors.append(f"Row {i}: {e}")
@@ -159,6 +167,7 @@ def import_questions_csv(text, admin_id):
 # ---------------------------------------------------------------- interview
 def all_roles():
     from modules.interview_engine import get_available_roles
+
     return sorted(set(get_available_roles()) | set(db.custom_roles()))
 
 
@@ -177,18 +186,20 @@ def question_pool(role, category="all", difficulty="all"):
     return pool
 
 
-def build_interview_questions(role, category, num_q, difficulty, matched=None, missing=None, use_resume=False,
-                              level=None, company_type=None):
+def build_interview_questions(
+    role, category, num_q, difficulty, matched=None, missing=None, use_resume=False, level=None, company_type=None
+):
     """Built-in bank + admin-added questions; optionally ranked by the resume analysis and the target
     company. Returns (questions, number_targeted_at_resume_skills)."""
     from modules.company_profiles import focus_weights
+
     pool = question_pool(role, category, difficulty)
     if not pool:
         return [], 0
     use = bool(use_resume and (matched or missing))
     weights = dict(focus_weights(company_type))
     if use:
-        weights.update(build_weights(matched, missing))        # resume gaps outweigh the company focus
+        weights.update(build_weights(matched, missing))  # resume gaps outweigh the company focus
     if weights:
         picked, hits = rank_questions(pool, weights, num_q, level=level)
         return picked, (hits if use else 0)
@@ -200,6 +211,7 @@ def adaptive_next(user_id, role, answers, total, level=None, company_type=None, 
     """One step of the adaptive interview (stateless: the client sends every answer given so far)."""
     from modules.adaptive import adaptive_step, start_theta
     from modules.company_profiles import focus_weights
+
     pool = question_pool(role)
     if not pool:
         raise LookupError("No questions available for this role.")
@@ -207,13 +219,21 @@ def adaptive_next(user_id, role, answers, total, level=None, company_type=None, 
     past_avg = sum(s["summary"]["avg_overall_score"] for s in past) / len(past) if past else None
     weights = dict(focus_weights(company_type))
     weights.update(build_weights(matched, missing))
-    return adaptive_step(pool, answers, total, evaluate_answer, find_question,
-                         theta0=start_theta(level, past_avg), weights=weights or None,
-                         pace=pace or db.get_prefs(user_id)["pace"])
+    return adaptive_step(
+        pool,
+        answers,
+        total,
+        evaluate_answer,
+        find_question,
+        theta0=start_theta(level, past_avg),
+        weights=weights or None,
+        pace=pace or db.get_prefs(user_id)["pace"],
+    )
 
 
 def learning_path_for_user(user_id):
     from modules.adaptive import learning_path
+
     return learning_path(db.get_sessions(user_id), find_question)
 
 
@@ -240,6 +260,7 @@ def save_preferences(user_id, feedback_detail, pace, pressure_seconds):
 def timing_feedback(delay_s, time_s, limit_s):
     """Feedback on response delay and time pressure (measured in the browser). None if nothing was measured."""
     import math
+
     try:
         delay = None if delay_s is None else float(delay_s)
         used = None if time_s is None else float(time_s)
@@ -252,8 +273,10 @@ def timing_feedback(delay_s, time_s, limit_s):
         return None
     tips = []
     if delay is not None and delay > 20:
-        tips.append(f"You took {delay:.0f} seconds to start answering. In a real interview, begin within about 5-10 seconds: "
-                    "say the core idea first, then add details.")
+        tips.append(
+            f"You took {delay:.0f} seconds to start answering. In a real interview, begin within about 5-10 seconds: "
+            "say the core idea first, then add details."
+        )
     if limit and used is not None and used > limit:
         tips.append(f"You went over the {limit:.0f} second limit ({used:.0f}s). Practise finishing your point in time.")
     elif limit and used is not None and used <= limit and (delay is None or delay <= 20):
@@ -264,6 +287,7 @@ def timing_feedback(delay_s, time_s, limit_s):
 def find_question(question_id):
     """Look a question up by id in the built-in bank or the admin-added questions."""
     from modules.interview_engine import _load_bank
+
     for q in _load_bank():
         if q["id"] == question_id:
             return dict(q)
@@ -276,8 +300,7 @@ def find_question(question_id):
 
 def public_question(q):
     """What a candidate may see BEFORE answering (no model answer, no keywords)."""
-    return {"id": q["id"], "role": q.get("role"), "type": q["type"],
-            "difficulty": q.get("difficulty", "medium"), "question": q["question"]}
+    return {"id": q["id"], "role": q.get("role"), "type": q["type"], "difficulty": q.get("difficulty", "medium"), "question": q["question"]}
 
 
 def evaluate_submission(user_id, role, answers, missing_skills=None, integrity=None):
@@ -301,46 +324,52 @@ def evaluate_submission(user_id, role, answers, missing_skills=None, integrity=N
     summary["answered"] = sum(1 for a in answers if (a.get("answer") or "").strip() or a.get("speech"))
     if integrity is not None:
         from modules.proctor import integrity_summary
+
         summary["integrity"] = integrity_summary(
-            integrity.get("events"), integrity.get("frames_checked", 0),
-            integrity.get("duration_s", 0), integrity.get("monitored", True))
+            integrity.get("events"), integrity.get("frames_checked", 0), integrity.get("duration_s", 0), integrity.get("monitored", True)
+        )
         if integrity.get("monitored", True):
             from modules.body_language import body_language_summary
+
             summary["body_language"] = body_language_summary(integrity.get("frames"))
-    if db.has_consent(user_id):      # the answer text is kept only for users who allowed review
+    if db.has_consent(user_id):  # the answer text is kept only for users who allowed review
         typed = {a.get("id"): (a.get("answer") or "")[:4000] for a in answers}
         for ev in evaluations:
             ev["answer_text"] = typed.get(ev.get("question_id"), "")
     session_id = db.add_session_returning_id(user_id, role, summary, evaluations)
     from modules import revision
-    revision.enqueue(user_id, questions, evaluations)       # weak answers come back for spaced revision
+
+    revision.enqueue(user_id, questions, evaluations)  # weak answers come back for spaced revision
     return {
-        "session_id": session_id, "summary": summary, "evaluations": evaluations,
+        "session_id": session_id,
+        "summary": summary,
+        "evaluations": evaluations,
         "model_answers": {q["id"]: q["model_answer"] for q in questions},
-        "practice_topics": [{"topic": t, "resources": get_resources(t)}
-                            for t in practice_topics(evaluations, missing_skills)],
+        "practice_topics": [{"topic": t, "resources": get_resources(t)} for t in practice_topics(evaluations, missing_skills)],
     }
 
 
 # ---------------------------------------------------------------- dashboard
 def dashboard(user_id):
     from modules.resources import aggregate_missed
+
     sessions = db.get_sessions(user_id)
     apt = db.get_aptitude_results(user_id)
     dims = {}
     if sessions:
-        keys = {"Relevance": "avg_relevance", "Keyword Coverage": "avg_keyword_coverage",
-                "Confidence": "avg_confidence", "Clarity": "avg_clarity"}
-        dims = {label: round(sum(s["summary"][k] for s in sessions) / len(sessions), 1)
-                for label, k in keys.items()}
+        keys = {
+            "Relevance": "avg_relevance",
+            "Keyword Coverage": "avg_keyword_coverage",
+            "Confidence": "avg_confidence",
+            "Clarity": "avg_clarity",
+        }
+        dims = {label: round(sum(s["summary"][k] for s in sessions) / len(sessions), 1) for label, k in keys.items()}
     return {
-        "sessions": [{"id": s["id"], "timestamp": s["timestamp"], "role": s["role"], "summary": s["summary"]}
-                     for s in sessions],
+        "sessions": [{"id": s["id"], "timestamp": s["timestamp"], "role": s["role"], "summary": s["summary"]} for s in sessions],
         "aptitude": apt,
         "dimension_averages": dims,
         "learning_path": learning_path_for_user(user_id),
-        "missed_concepts": [{"topic": t, "count": c, "resources": get_resources(t)}
-                            for t, c in aggregate_missed(sessions)[:8]],
+        "missed_concepts": [{"topic": t, "count": c, "resources": get_resources(t)} for t, c in aggregate_missed(sessions)[:8]],
     }
 
 

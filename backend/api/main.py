@@ -49,7 +49,7 @@ def _jwt_secret():
             f.write(value)
         return value
     except OSError:
-        return secrets.token_hex(32)   # read-only filesystem: per-process secret
+        return secrets.token_hex(32)  # read-only filesystem: per-process secret
 
 
 JWT_SECRET = _jwt_secret()
@@ -58,6 +58,7 @@ JWT_SECRET = _jwt_secret()
 def _setup_logging():
     """Errors and warnings go to the console and to data/app.log (rotating, 1 MB x 3)."""
     from logging.handlers import RotatingFileHandler
+
     root = logging.getLogger("interviewai")
     if root.handlers:
         return
@@ -84,8 +85,9 @@ async def lifespan(_app):
 
 
 app = FastAPI(title="InterviewAI Pro API", version="5.0", lifespan=lifespan)
-app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
-                   allow_methods=["*"], allow_headers=["*"])
+app.add_middleware(
+    CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"], allow_methods=["*"], allow_headers=["*"]
+)
 
 
 @app.middleware("http")
@@ -96,17 +98,21 @@ async def rate_limit(request: Request, call_next):
         if bucket:
             client = ratelimit.client_address(request.headers, request.client.host if request.client else "")
             if not ratelimit.LIMITERS[bucket].allow(f"{client}:{bucket}"):
-                return JSONResponse({"detail": "Too many requests. Please wait a minute and try again."}, status_code=429,
-                                    headers={"Retry-After": "60"})
+                return JSONResponse(
+                    {"detail": "Too many requests. Please wait a minute and try again."}, status_code=429, headers={"Retry-After": "60"}
+                )
     return await call_next(request)
 
 
 # The Python worker may load Pyodide from jsDelivr and nothing else (student code cannot call this API).
-_WORKER_CSP = ("default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval' 'unsafe-eval'; "
-               "connect-src https://cdn.jsdelivr.net")
-_CSP = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; "
-        "media-src 'self' blob:; connect-src 'self'; font-src 'self' data:; object-src 'none'; base-uri 'self'; "
-        "frame-ancestors 'none'; form-action 'self'")
+_WORKER_CSP = (
+    "default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval' 'unsafe-eval'; connect-src https://cdn.jsdelivr.net"
+)
+_CSP = (
+    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; "
+    "media-src 'self' blob:; connect-src 'self'; font-src 'self' data:; object-src 'none'; base-uri 'self'; "
+    "frame-ancestors 'none'; form-action 'self'"
+)
 
 
 @app.middleware("http")
@@ -116,7 +122,7 @@ async def security_headers(request: Request, call_next):
     resp.headers.setdefault("X-Frame-Options", "DENY")
     resp.headers.setdefault("Referrer-Policy", "same-origin")
     resp.headers.setdefault("Permissions-Policy", "camera=(self), microphone=(self), geolocation=()")
-    if not request.url.path.startswith(("/docs", "/redoc", "/openapi")):          # the API docs page loads a CDN script
+    if not request.url.path.startswith(("/docs", "/redoc", "/openapi")):  # the API docs page loads a CDN script
         resp.headers.setdefault("Content-Security-Policy", _WORKER_CSP if request.url.path == "/py-worker.js" else _CSP)
     if request.headers.get("x-forwarded-proto") == "https" or request.url.scheme == "https":
         resp.headers.setdefault("Strict-Transport-Security", "max-age=15552000")
@@ -139,6 +145,7 @@ def make_token(user):
 
 
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+
 _bearer = HTTPBearer(auto_error=False)
 
 
@@ -172,6 +179,7 @@ def faculty_user(user=Depends(current_user)):
 
 
 from api import bodylimit, classroom, email_reset, extras, tools3  # noqa: E402  (needs current_user / admin_user from above)
+
 extras.register(app, current_user, admin_user, faculty_user)
 classroom.register(app, current_user, faculty_user)
 tools3.register(app, current_user, faculty_user)
@@ -236,9 +244,9 @@ class SpeechIn(BaseModel):
 class AnswerIn(BaseModel):
     id: str
     answer: str = Field("", max_length=20000)
-    delay_s: Optional[float] = Field(None, ge=0, le=3600)     # seconds before the candidate started answering
-    time_s: Optional[float] = Field(None, ge=0, le=7200)      # seconds spent on the question
-    limit_s: Optional[float] = Field(None, ge=0, le=3600)     # time limit in pressure mode
+    delay_s: Optional[float] = Field(None, ge=0, le=3600)  # seconds before the candidate started answering
+    time_s: Optional[float] = Field(None, ge=0, le=7200)  # seconds spent on the question
+    limit_s: Optional[float] = Field(None, ge=0, le=3600)  # time limit in pressure mode
     speech: Optional[SpeechIn] = None
 
 
@@ -396,8 +404,9 @@ def categories(user=Depends(current_user)):
 
 
 @app.post("/api/resume/analyze")
-async def resume_analyze(file: UploadFile = File(...), jd_text: str = Form(""), role: str = Form(""),
-                         domain: str = Form(""), user=Depends(current_user)):
+async def resume_analyze(
+    file: UploadFile = File(...), jd_text: str = Form(""), role: str = Form(""), domain: str = Form(""), user=Depends(current_user)
+):
     """Job description, role and domain are all optional: the resume score needs none of them."""
     data = await read_upload(file)
     try:
@@ -415,6 +424,7 @@ def roles(user=Depends(current_user)):
 @app.get("/api/company-types")
 def company_types(user=Depends(current_user)):
     from modules.company_profiles import ALL, get_profile
+
     return [get_profile(k) for k in ALL]
 
 
@@ -423,9 +433,17 @@ def adaptive_step_endpoint(body: AdaptiveStepIn, user=Depends(current_user)):
     """Evaluate the answers so far and return the next question, chosen from the candidate's level."""
     answers = [{"id": a.id, "answer": a.answer, "speech": a.speech.model_dump() if a.speech else None} for a in body.answers]
     try:
-        return services.adaptive_next(user["id"], body.role, answers, body.total, body.level or None,
-                                      body.company_type or None, body.matched_skills, body.missing_skills)
-    except KeyError as e:                 # KeyError is a LookupError too, so it must be caught first
+        return services.adaptive_next(
+            user["id"],
+            body.role,
+            answers,
+            body.total,
+            body.level or None,
+            body.company_type or None,
+            body.matched_skills,
+            body.missing_skills,
+        )
+    except KeyError as e:  # KeyError is a LookupError too, so it must be caught first
         raise HTTPException(400, str(e).strip("'\""))
     except LookupError as e:
         raise HTTPException(404, str(e))
@@ -452,21 +470,41 @@ def put_preferences(body: PreferencesIn, user=Depends(current_user)):
 @app.post("/api/interview/start")
 def interview_start(body: InterviewStartIn, user=Depends(current_user)):
     qs, targeted = services.build_interview_questions(
-        body.role, body.category, body.num_questions, body.difficulty,
-        body.matched_skills, body.missing_skills, body.use_resume, body.level or None,
-        body.company_type or None)
+        body.role,
+        body.category,
+        body.num_questions,
+        body.difficulty,
+        body.matched_skills,
+        body.missing_skills,
+        body.use_resume,
+        body.level or None,
+        body.company_type or None,
+    )
     if not qs:
         raise HTTPException(404, "No questions available for this combination.")
     from modules.interview_engine import role_source_note
-    return {"role": body.role, "targeted": targeted if body.use_resume else 0,
-            "source_note": role_source_note(body.role),
-            "questions": [services.public_question(q) for q in qs]}
+
+    return {
+        "role": body.role,
+        "targeted": targeted if body.use_resume else 0,
+        "source_note": role_source_note(body.role),
+        "questions": [services.public_question(q) for q in qs],
+    }
 
 
 @app.post("/api/interview/submit")
 def interview_submit(body: InterviewSubmitIn, user=Depends(current_user)):
-    answers = [{"id": a.id, "answer": a.answer, "speech": a.speech.model_dump() if a.speech else None,
-                "delay_s": a.delay_s, "time_s": a.time_s, "limit_s": a.limit_s} for a in body.answers]
+    answers = [
+        {
+            "id": a.id,
+            "answer": a.answer,
+            "speech": a.speech.model_dump() if a.speech else None,
+            "delay_s": a.delay_s,
+            "time_s": a.time_s,
+            "limit_s": a.limit_s,
+        }
+        for a in body.answers
+    ]
     try:
         integrity = body.integrity.model_dump() if body.integrity else None
         return services.evaluate_submission(user["id"], body.role, answers, body.missing_skills, integrity)
@@ -482,23 +520,26 @@ def session_report(session_id: int, user=Depends(current_user)):
     if not s:
         raise HTTPException(404, "Session not found.")
     pdf = pdf_report.generate_session_pdf(s["role"], s["summary"], s["evaluations"])
-    return Response(pdf, media_type="application/pdf",
-                    headers={"Content-Disposition": f'attachment; filename="interview_report_{session_id}.pdf"'})
+    return Response(
+        pdf, media_type="application/pdf", headers={"Content-Disposition": f'attachment; filename="interview_report_{session_id}.pdf"'}
+    )
 
 
 @app.get("/api/report/progress.pdf")
 def progress_report(user=Depends(current_user)):
-    pdf = pdf_report.generate_progress_pdf(user["username"], db.get_sessions(user["id"]),
-                                           db.get_aptitude_results(user["id"]))
-    return Response(pdf, media_type="application/pdf",
-                    headers={"Content-Disposition": 'attachment; filename="progress_report.pdf"'})
+    pdf = pdf_report.generate_progress_pdf(user["username"], db.get_sessions(user["id"]), db.get_aptitude_results(user["id"]))
+    return Response(pdf, media_type="application/pdf", headers={"Content-Disposition": 'attachment; filename="progress_report.pdf"'})
 
 
 # ------------------------------------------------------------------ camera + voice
 @app.get("/api/capabilities")
 def capabilities(user=Depends(current_user)):
-    return {"camera_check": proctor.PROCTOR_AVAILABLE, "voice_transcription": voice_input.VOICE_AVAILABLE,
-            "code_execution": coding.execution_enabled(), "ai_coach": __import__("modules.ai_coach", fromlist=["x"]).available()}
+    return {
+        "camera_check": proctor.PROCTOR_AVAILABLE,
+        "voice_transcription": voice_input.VOICE_AVAILABLE,
+        "code_execution": coding.execution_enabled(),
+        "ai_coach": __import__("modules.ai_coach", fromlist=["x"]).available(),
+    }
 
 
 @app.post("/api/proctor/frame")
@@ -561,7 +602,7 @@ def aptitude_submit(body: AptitudeSubmitIn, user=Depends(current_user)):
 def coding_problems(user=Depends(current_user)):
     keys = ("id", "title", "difficulty", "statement", "starter", "function")
     out = [{k: p[k] for k in keys} for p in coding.get_problems()]
-    if not coding.execution_enabled():          # the browser runs the tests, so it needs them
+    if not coding.execution_enabled():  # the browser runs the tests, so it needs them
         for item, p in zip(out, coding.get_problems()):
             item.update(total=len(p["tests"]), harness=coding.harness(p))
     return out
@@ -578,8 +619,9 @@ def coding_browser_result(body: CodeResultIn, user=Depends(current_user)):
     total = len(problem["tests"])
     if body.passed > total:
         raise HTTPException(400, "Invalid score.")
-    db.add_aptitude_result(user["id"], "coding", body.passed, total,
-                           [{"problem": problem["id"], "title": problem["title"], "run_in": "browser"}])
+    db.add_aptitude_result(
+        user["id"], "coding", body.passed, total, [{"problem": problem["id"], "title": problem["title"], "run_in": "browser"}]
+    )
     return {"ok": True}
 
 
@@ -590,8 +632,9 @@ def coding_submit(body: CodeSubmitIn, user=Depends(current_user)):
         raise HTTPException(404, "Unknown problem.")
     outcome = coding.run_submission(problem, body.code)
     if body.save and outcome["ok"]:
-        db.add_aptitude_result(user["id"], "coding", outcome["passed"], outcome["total"],
-                               [{"problem": problem["id"], "title": problem["title"]}])
+        db.add_aptitude_result(
+            user["id"], "coding", outcome["passed"], outcome["total"], [{"problem": problem["id"], "title": problem["title"]}]
+        )
     return outcome
 
 
@@ -643,19 +686,16 @@ def admin_questions(page: Optional[int] = None, user=Depends(admin_user)):
 
 @app.post("/api/admin/questions")
 def admin_add_question(body: QuestionIn, user=Depends(admin_user)):
-    if not (body.role.strip() and body.question.strip() and body.model_answer.strip()
-            and any(k.strip() for k in body.keywords)):
+    if not (body.role.strip() and body.question.strip() and body.model_answer.strip() and any(k.strip() for k in body.keywords)):
         raise HTTPException(400, "Role, question, model answer and at least one keyword are required.")
-    db.add_question(body.role, body.type, body.difficulty, body.question, body.model_answer,
-                    body.keywords, created_by=user["id"])
+    db.add_question(body.role, body.type, body.difficulty, body.question, body.model_answer, body.keywords, created_by=user["id"])
     db.add_audit(user["username"], "question.add", body.role)
     return {"ok": True}
 
 
 @app.put("/api/admin/questions/{question_id}")
 def admin_update_question(question_id: int, body: QuestionIn, user=Depends(admin_user)):
-    db.update_question(question_id, body.role, body.type, body.difficulty, body.question,
-                       body.model_answer, body.keywords)
+    db.update_question(question_id, body.role, body.type, body.difficulty, body.question, body.model_answer, body.keywords)
     db.add_audit(user["username"], "question.update", question_id)
     return {"ok": True}
 
@@ -691,10 +731,11 @@ def admin_delete_category(category_id: int, user=Depends(admin_user)):
     return {"ok": True}
 
 
-try:                                   # fit the scoring vectorizer once at start-up, so the first answer is not slow
+try:  # fit the scoring vectorizer once at start-up, so the first answer is not slow
     from modules.interview_engine import _bank_vectorizer
+
     _bank_vectorizer()
-except Exception:                      # never stop the server because of the warm-up
+except Exception:  # never stop the server because of the warm-up
     log.warning("scoring warm-up skipped", exc_info=True)
 
 

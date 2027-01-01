@@ -1,13 +1,19 @@
 """Rule-based bullet-point coach: finds weak lines in a resume and shows how to rewrite them.
 It never invents facts: examples keep the user's own words and only show the pattern to follow."""
+
 import re
 
 from modules.resume_score import ACTION_VERBS, WEAK_PHRASES, _LEAD, _NOT_ACHIEVEMENT, _METRIC, _YEAR
 
 _HEADING = re.compile(r"^[A-Z &/]{3,30}$")
-_VERB_HINTS = [(r"\\bdeploy|\\bhost", "Deployed"), (r"\\btest", "Tested"), (r"\\btrain|\\bmodel|\\bclassif|\\bpredict", "Trained"),
-               (r"\\banaly|\\binsight|\\breport", "Analyzed"), (r"\\bautomat|\\bscript", "Automated"),
-               (r"\\bapi\\b|\\bwebsite|\\bweb app|\\bapp\\b|\\bapplication|\\bsite\\b|\\bsystem", "Built")]
+_VERB_HINTS = [
+    (r"\\bdeploy|\\bhost", "Deployed"),
+    (r"\\btest", "Tested"),
+    (r"\\btrain|\\bmodel|\\bclassif|\\bpredict", "Trained"),
+    (r"\\banaly|\\binsight|\\breport", "Analyzed"),
+    (r"\\bautomat|\\bscript", "Automated"),
+    (r"\\bapi\\b|\\bwebsite|\\bweb app|\\bapp\\b|\\bapplication|\\bsite\\b|\\bsystem", "Built"),
+]
 
 
 def _verb_for(text):
@@ -39,7 +45,9 @@ def bullet_tips(text, limit=6):
             issues.append("Too long: keep it under about 20 words.")
         if not issues or (len(issues) == 1 and "No number" in issues[0] and first in ACTION_VERBS and len(out) >= limit):
             continue
-        core = re.sub(r"^(?:responsible for|worked on|helped (?:with|in)|duties (?:included|include)|tasked with)\\s+", "", line, flags=re.I)
+        core = re.sub(
+            r"^(?:responsible for|worked on|helped (?:with|in)|duties (?:included|include)|tasked with)\\s+", "", line, flags=re.I
+        )
         core = core[0].lower() + core[1:] if core else core
         example = core if core.split()[0].lower() in {v.lower() for v in ACTION_VERBS} and not weak else f"{_verb_for(core)} {core}"
         example = example.rstrip(".") + ", resulting in <add a real number: % / users / time saved>."

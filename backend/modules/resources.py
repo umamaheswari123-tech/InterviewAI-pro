@@ -36,10 +36,12 @@ def get_resources(term, limit=2):
     for key, items in _RES.items():
         if _contains(key, t):
             return items[:limit]
-    return [{
-        "title": f"Search: {term} tutorial",
-        "url": "https://www.google.com/search?q=" + quote_plus(f"{term} tutorial interview questions"),
-    }]
+    return [
+        {
+            "title": f"Search: {term} tutorial",
+            "url": "https://www.google.com/search?q=" + quote_plus(f"{term} tutorial interview questions"),
+        }
+    ]
 
 
 def practice_topics(evaluations, missing_skills=None, limit=6):

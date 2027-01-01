@@ -76,7 +76,7 @@ python-docx, textstat, Git.
 - **Two front ends, one core:** the Streamlit app (`frontend/streamlit/app.py`) and a FastAPI + React web app (`backend/api/`, `frontend/web/`) both use the same database and the same scoring code (`backend/modules/services.py`).
 - **Semantic scoring:** TF-IDF with cosine similarity is the default (offline, explainable). Sentence Transformers can be switched on with `SEMANTIC_SCORING=on`; it needs a one-time model download. It has been tested only with an injected stand-in model, not with the real downloaded model.
 - **Database:** SQLite is the default; the same code runs on PostgreSQL or MySQL by setting one connection string.
-- **Coding round:** runs submitted Python in a restricted subprocess. It is not a hardened sandbox, so it must be disabled (`CODE_EXEC=off`) on a public deployment.
+- **Coding round:** runs Python in a restricted subprocess on a local run. On the public site (`CODE_EXEC=off`) it runs in the student's browser.
 
 ## Conclusion
 InterviewAI Pro shows that a carefully designed, explainable NLP pipeline can deliver useful
