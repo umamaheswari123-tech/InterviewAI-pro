@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api, downloadPdf } from '../api'
-import { Alert, Bar, Expander, LineChart, Metric, Resources } from '../components/ui'
+import { Alert, Bar, Expander, LineChart, Metric, Resources, PasswordInput } from '../components/ui'
 import { PreferencesCard } from '../components/Prefs'
 import HintBox from '../components/Hints'
 
@@ -12,7 +12,7 @@ const LABELS = {
   all: 'All sections',
 }
 
-export default function Dashboard({ user, onLogout }) {
+export default function Dashboard({ user, onLogout, accountOnly = false }) {
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
   const [msg, setMsg] = useState('')
@@ -74,6 +74,66 @@ export default function Dashboard({ user, onLogout }) {
       setError(err.message)
     }
   }
+
+  const account = (
+    <>
+      <p className="muted">
+        Signed in as <strong>{user.username}</strong>. Your history is visible only to your account.
+      </p>
+      <EmailForm />
+      <form onSubmit={changePw} className="card">
+        <h4>🔑 Change my password</h4>
+        <label>
+          Current password
+          <PasswordInput
+            value={pw.old_password}
+            onChange={(e) => setPw({ ...pw, old_password: e.target.value })}
+            required
+          />
+        </label>
+        <label>
+          New password
+          <PasswordInput
+            value={pw.new_password}
+            onChange={(e) => setPw({ ...pw, new_password: e.target.value })}
+            required
+          />
+        </label>
+        <button>Change password</button>
+      </form>
+      <form onSubmit={newCode} className="card">
+        <h4>🔑 Recovery code</h4>
+        <p className="muted small">
+          Lets you reset a forgotten password without e-mail. Making a new code cancels the old one.
+        </p>
+        <label>
+          Your password
+          <PasswordInput value={rc.password} onChange={(e) => setRc({ ...rc, password: e.target.value })} required />
+        </label>
+        <button>Show a new recovery code</button>
+        {rc.code ? (
+          <p className="code" data-testid="new-recovery-code">
+            {rc.code}
+          </p>
+        ) : null}
+      </form>
+      <div className="row">
+        <button onClick={wipe}>🗑️ Delete my history</button>
+        <button className="danger" onClick={deleteAccount}>
+          ⚠️ Delete my account
+        </button>
+      </div>
+    </>
+  )
+  if (accountOnly)
+    return (
+      <section>
+        <h2>⚙️ My Account</h2>
+        <Alert>{error}</Alert>
+        {msg ? <Alert kind="success">{msg}</Alert> : null}
+        {account}
+      </section>
+    )
 
   if (!data)
     return (
@@ -261,61 +321,7 @@ export default function Dashboard({ user, onLogout }) {
           </table>
         </div>
       )}
-      <Expander title="🔒 My account & data">
-        <p className="muted">
-          Signed in as <strong>{user.username}</strong>. Your history is visible only to your account.
-        </p>
-        <EmailForm />
-        <form onSubmit={changePw} className="card">
-          <h4>🔑 Change my password</h4>
-          <label>
-            Current password
-            <input
-              type="password"
-              value={pw.old_password}
-              onChange={(e) => setPw({ ...pw, old_password: e.target.value })}
-              required
-            />
-          </label>
-          <label>
-            New password
-            <input
-              type="password"
-              value={pw.new_password}
-              onChange={(e) => setPw({ ...pw, new_password: e.target.value })}
-              required
-            />
-          </label>
-          <button>Change password</button>
-        </form>
-        <form onSubmit={newCode} className="card">
-          <h4>🔑 Recovery code</h4>
-          <p className="muted small">
-            Lets you reset a forgotten password without e-mail. Making a new code cancels the old one.
-          </p>
-          <label>
-            Your password
-            <input
-              type="password"
-              value={rc.password}
-              onChange={(e) => setRc({ ...rc, password: e.target.value })}
-              required
-            />
-          </label>
-          <button>Show a new recovery code</button>
-          {rc.code ? (
-            <p className="code" data-testid="new-recovery-code">
-              {rc.code}
-            </p>
-          ) : null}
-        </form>
-        <div className="row">
-          <button onClick={wipe}>🗑️ Delete my history</button>
-          <button className="danger" onClick={deleteAccount}>
-            ⚠️ Delete my account
-          </button>
-        </div>
-      </Expander>
+      <Expander title="🔒 My account & data">{account}</Expander>
     </section>
   )
 }
@@ -346,7 +352,7 @@ function EmailForm() {
       </label>
       <label>
         Password to confirm
-        <input type="password" value={v.password} onChange={set('password')} autoComplete="current-password" required />
+        <PasswordInput value={v.password} onChange={set('password')} autoComplete="current-password" required />
       </label>
       {msg ? <p className="muted">{msg}</p> : null}
       <Alert>{error}</Alert>

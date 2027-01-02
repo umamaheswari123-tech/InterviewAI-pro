@@ -64,7 +64,7 @@ def update_email(user, password, email):
     if len(email) > 120 or not EMAIL_RE.match(email):
         return "Enter a valid email address."
     if email.lower() != (row["email"] or "").lower() and db.email_taken(email):
-        return "That email is already used by another account."
+        return "That email is already used by another account. Log in to that account, or use Forgot password."
     db.set_email(row["id"], email)
     return None
 
@@ -75,7 +75,7 @@ def register(username, password, confirm, email=""):
     if err:
         return None, err
     if email and db.email_taken(email):
-        return None, "That email is already used by another account."
+        return None, "That email is already used by another account. Log in to that account, or use Forgot password."
     user = db.create_user(username, hash_password(password), email)
     if user:
         user["recovery_code"] = issue_recovery_code(user["id"])  # shown once, right after registration

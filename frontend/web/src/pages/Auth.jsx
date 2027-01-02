@@ -1,7 +1,7 @@
 import EmailReset from './EmailReset'
 import { useState } from 'react'
 import { api, setToken } from '../api'
-import { Alert } from '../components/ui'
+import { Alert, PasswordInput } from '../components/ui'
 
 function RecoveryCode({ code, onContinue, label = 'Continue' }) {
   const [saved, setSaved] = useState(false)
@@ -156,10 +156,9 @@ export default function Auth({ onLogin }) {
             </label>
             <label>
               New password
-              <input
+              <PasswordInput
                 value={reset.password}
                 onChange={(e) => setReset({ ...reset, password: e.target.value })}
-                type="password"
                 autoComplete="new-password"
                 required
               />
@@ -178,10 +177,9 @@ export default function Auth({ onLogin }) {
         {mode !== 'forgot' ? (
           <label>
             Password
-            <input
+            <PasswordInput
               value={form.password}
               onChange={set('password')}
-              type="password"
               autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
               required
             />
@@ -190,7 +188,7 @@ export default function Auth({ onLogin }) {
         {mode === 'register' ? (
           <label>
             Confirm password
-            <input value={form.confirm} onChange={set('confirm')} type="password" required />
+            <PasswordInput value={form.confirm} onChange={set('confirm')} required />
           </label>
         ) : null}
         {mode === 'register' ? <p className="muted small">Min 8 characters, letters and numbers.</p> : null}

@@ -693,3 +693,33 @@ textarea.code {
   tab-size: 4;
   white-space: pre;
 }
+
+.pw {
+  position: relative;
+  display: block;
+}
+.pw input {
+  width: 100%;
+  padding-right: 2.75rem;
+}
+.pw .pw-eye {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: auto;
+  margin: 0;
+  padding: 4px 8px;
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+}
+
+.pw {
+  margin: 4px 0;
+}
+
+.pw input {
+  margin: 0;
+}

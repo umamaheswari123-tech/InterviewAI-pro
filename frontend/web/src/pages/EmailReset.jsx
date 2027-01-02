@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api'
-import { Alert } from '../components/ui'
+import { Alert, PasswordInput } from '../components/ui'
 
 // Shown under "Forgot password" only when the server has email set up.
 export default function EmailReset() {
@@ -54,13 +54,7 @@ export default function EmailReset() {
       </label>
       <label>
         Choose a new password
-        <input
-          type="password"
-          value={v.new_password}
-          onChange={set('new_password')}
-          autoComplete="new-password"
-          required
-        />
+        <PasswordInput value={v.new_password} onChange={set('new_password')} autoComplete="new-password" required />
       </label>
       {msg ? <p className="muted">{msg}</p> : null}
       <Alert>{error}</Alert>

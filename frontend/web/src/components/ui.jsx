@@ -9,6 +9,32 @@ export function Alert({ kind = 'error', children }) {
   )
 }
 
+// A password box with an eye button to show or hide what is typed.
+export function PasswordInput(props) {
+  const [show, setShow] = useState(false)
+  const label = show ? 'Hide typed text' : 'Reveal typed text'
+  return (
+    <span className="pw">
+      <input {...props} type={show ? 'text' : 'password'} />
+      <button type="button" className="pw-eye" aria-label={label} title={label} onClick={() => setShow(!show)}>
+        <svg
+          viewBox="0 0 24 24"
+          width="20"
+          height="20"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          aria-hidden="true"
+        >
+          <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+          <circle cx="12" cy="12" r="3" />
+          {show ? <path d="M3 3l18 18" /> : null}
+        </svg>
+      </button>
+    </span>
+  )
+}
+
 export function Metric({ label, value, hint }) {
   return (
     <div className="metric">

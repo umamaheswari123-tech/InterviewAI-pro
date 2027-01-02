@@ -38,7 +38,13 @@ const GROUPS = [
       ['simulation', '🏁 Placement Simulation'],
     ],
   ],
-  ['Progress', [['dashboard', '📊 Progress Dashboard']]],
+  [
+    'Progress',
+    [
+      ['dashboard', '📊 Progress Dashboard'],
+      ['account', '⚙️ My Account'],
+    ],
+  ],
 ]
 
 const FEATURES = [
@@ -232,6 +238,7 @@ export default function App() {
         {page === 'faculty' && (user.role === 'admin' || user.role === 'faculty') && <Faculty />}
         {page === 'simulation' && <Simulation resumeCtx={resumeCtx} />}
         {page === 'dashboard' && <Dashboard user={user} onLogout={logout} />}
+        {page === 'account' && <Dashboard key="account" accountOnly user={user} onLogout={logout} />}
         {page === 'admin' && user.role === 'admin' && <Admin />}
       </main>
     </div>

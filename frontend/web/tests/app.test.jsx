@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { act, render, screen, waitFor, within } from '@testing-library/react'
+import { act, render, screen, waitFor, within, cleanup } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import App from '../src/App'
 import ErrorBoundary from '../src/components/ErrorBoundary'
@@ -835,6 +835,23 @@ describe('reset by email', () => {
     await userEvent.type(screen.getByLabelText('Choose a new password'), 'Newpass123')
     await userEvent.click(screen.getByRole('button', { name: 'Reset with email code' }))
     await waitFor(() => expect(used).toEqual({ identifier: 'uma', code: 'ABCD2345', new_password: 'Newpass123' }))
+  })
+})
+
+describe('account page and password eye', () => {
+  it('shows delete account in the menu and reveals a password on request', async () => {
+    mockFetch({})
+    render(<App />)
+    const box = await screen.findByLabelText(/^Password/)
+    expect(box).toHaveAttribute('type', 'password')
+    await userEvent.click(screen.getByRole('button', { name: 'Reveal typed text' }))
+    expect(box).toHaveAttribute('type', 'text')
+    await userEvent.click(screen.getByRole('button', { name: 'Hide typed text' }))
+    expect(box).toHaveAttribute('type', 'password')
+    cleanup()
+    await loginAs(USER, {})
+    await userEvent.click(nav(/My Account/))
+    expect(await screen.findByRole('button', { name: /Delete my account/ })).toBeInTheDocument()
   })
 })
 
