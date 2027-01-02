@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState, useRef } from 'react'
 import { api, getToken, setToken } from './api'
 import Auth from './pages/Auth'
 import Resume from './pages/Resume'
@@ -128,7 +128,12 @@ export default function App() {
   const [ready, setReady] = useState(false)
   const [page, setPage] = useState('home')
   const [presetRole, setPresetRole] = useState('')
+  const mainRef = useRef(null)
   const [navOpen, setNavOpen] = useState(false)
+  // A new page starts at its top; the menu keeps its own scroll position.
+  useEffect(() => {
+    if (mainRef.current) mainRef.current.scrollTop = 0
+  }, [page])
   const [resumeCtx, setResumeCtx] = useState({ analyzed: false, matched: [], missing: [], level: '' })
 
   const logout = useCallback(() => {
@@ -216,7 +221,7 @@ export default function App() {
           Logout
         </button>
       </nav>
-      <main>
+      <main ref={mainRef}>
         {['home', 'interview', 'adaptive', 'aptitude', 'coding'].includes(page) ? <HintBox page={page} /> : null}
         {page === 'home' && <Home user={user} go={go} />}
         {page === 'resume' && (

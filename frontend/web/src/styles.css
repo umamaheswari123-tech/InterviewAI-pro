@@ -723,3 +723,29 @@ textarea.code {
 .pw input {
   margin: 0;
 }
+
+/* Desktop: the menu and the page scroll separately, each with its own scrollbar. */
+@media screen and (min-width: 801px) {
+  .layout {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+    overflow: hidden;
+  }
+  .sidebar,
+  .layout > main {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--muted) transparent;
+  }
+  .sidebar > * {
+    flex-shrink: 0;
+  }
+  .layout > main {
+    max-width: none;
+    padding-right: max(24px, calc(100% - 976px));
+  }
+}
