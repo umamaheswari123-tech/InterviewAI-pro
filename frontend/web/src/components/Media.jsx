@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { api } from '../api'
 import { startRecording } from '../audio'
 import { Alert } from './ui'
@@ -15,6 +15,43 @@ function micErrorMessage(err) {
   return 'Could not access the microphone. Check the browser permission, or type your answer instead.'
 }
 
+// Types the words with the browser's speech service while recording (used when the server has no offline engine).
+function listenAlong() {
+  const Rec = typeof window !== 'undefined' ? window.SpeechRecognition || window.webkitSpeechRecognition : null
+  if (!Rec) return null
+  const r = new Rec()
+  r.lang = 'en-IN'
+  r.continuous = true
+  r.interimResults = false
+  let text = ''
+  let over = false
+  let done = () => {}
+  r.onresult = (e) => {
+    for (let i = e.resultIndex; i < e.results.length; i += 1) text += ' ' + e.results[i][0].transcript
+  }
+  r.onerror = () => {}
+  r.onend = () => {
+    over = true
+    done()
+  }
+  try {
+    r.start()
+  } catch {
+    return null
+  }
+  return {
+    abort: () => r.abort(),
+    // Waits briefly for the last words to arrive.
+    finish: () =>
+      new Promise((resolve) => {
+        done = () => resolve(text.trim())
+        if (over) return done()
+        setTimeout(done, 3000)
+        r.stop()
+      }),
+  }
+}
+
 // Record a voice answer -> transcript (offline speech engine) + delivery metrics.
 // Pressing "Record answer" is the consent: the browser also asks for permission.
 export function VoiceRecorder({ available, onResult }) {
@@ -22,12 +59,16 @@ export function VoiceRecorder({ available, onResult }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [note, setNote] = useState('')
+  const typing = useRef(null)
+  const canType = typeof window !== 'undefined' && Boolean(window.SpeechRecognition || window.webkitSpeechRecognition)
+  useEffect(() => () => typing.current?.abort(), [])
 
   async function start() {
     setError('')
     setNote('')
     try {
       setRec(await startRecording())
+      typing.current = available ? null : listenAlong()
     } catch (e) {
       setError(micErrorMessage(e))
     }
@@ -38,10 +79,17 @@ export function VoiceRecorder({ available, onResult }) {
       const wav = await rec.stop()
       setRec(null)
       const res = await api.transcribe(wav)
-      if (res.error) setError(res.error)
-      else setNote('✅ Transcribed. Please read the text in the answer box and fix any mistakes before you submit.')
-      onResult(res)
+      const heard = typing.current ? await typing.current.finish() : ''
+      typing.current = null
+      const text = res.text || heard
+      if (text)
+        setNote('✅ Transcribed. Please read the text in the answer box and fix any mistakes before you submit.')
+      else if (!available && res.speech)
+        setNote('✅ Your delivery (pace, pauses, volume) was analysed. No words were picked up, so type your answer.')
+      else setError(res.error || 'No words were picked up. Please try again or type your answer.')
+      onResult({ ...res, text: text || null })
     } catch (e) {
+      typing.current?.abort()
       setError(e.message || 'Recording failed.')
       setRec(null)
     } finally {
@@ -70,8 +118,9 @@ export function VoiceRecorder({ available, onResult }) {
       </p>
       {!available ? (
         <p className="muted small">
-          Offline speech-to-text is not installed on the server; your delivery (pace, pauses, volume) is still analysed,
-          and you can type the answer.
+          {canType
+            ? 'While recording, your browser also types your words, and sends the audio to its speech service (Google in Chrome).'
+            : 'This browser cannot type your speech. Your delivery is still analysed, and you can type the answer.'}
         </p>
       ) : null}
       {note ? <p className="small">{note}</p> : null}

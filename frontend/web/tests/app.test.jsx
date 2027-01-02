@@ -855,6 +855,33 @@ describe('account page and password eye', () => {
   })
 })
 
+describe('record answer without a server speech engine', () => {
+  it('fills the answer from the browser speech service', async () => {
+    vi.doMock('../src/audio', () => ({ startRecording: async () => ({ stop: async () => new Blob(['x']) }) }))
+    vi.resetModules()
+    const { VoiceRecorder } = await import('../src/components/Media')
+    window.SpeechRecognition = class {
+      start() {}
+      stop() {
+        this.onresult({ resultIndex: 0, results: [[{ transcript: 'a tuple is immutable' }]] })
+        this.onend()
+      }
+      abort() {}
+    }
+    mockFetch({
+      'POST /api/voice/transcribe': () => ({ text: null, error: 'Voice input is not available', speech: {} }),
+    })
+    let got
+    render(<VoiceRecorder available={false} onResult={(r) => (got = r)} />)
+    await userEvent.click(screen.getByRole('button', { name: /Record answer/ }))
+    await userEvent.click(await screen.findByRole('button', { name: /Stop/ }))
+    await waitFor(() => expect(got?.text).toBe('a tuple is immutable'))
+    expect(screen.queryByText(/not available/)).toBeNull()
+    delete window.SpeechRecognition
+    vi.doUnmock('../src/audio')
+  })
+})
+
 describe('helpers', () => {
   it('encodeWav writes a valid 16 kHz mono 16-bit PCM header and clamps samples', async () => {
     const blob = encodeWav(new Float32Array([0, 0.5, -0.5, 2, -2]), 16000)
